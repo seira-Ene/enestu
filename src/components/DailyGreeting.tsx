@@ -18,7 +18,14 @@ import { useSound } from "./SoundProvider";
  * その日初めてホームを開いたときのあいさつと、ログインボーナス。
  * 何日も空いたらさびしがり、受け取ると笑顔に戻る。節目の連続日数では喜ぶ。
  */
-export function DailyGreeting({ theme }: { theme: WorldTheme }) {
+export function DailyGreeting({
+  theme,
+  onClaimed,
+}: {
+  theme: WorldTheme;
+  /** 受け取ったときに呼ぶ。 */
+  onClaimed?: () => void;
+}) {
   const remote = useRemote(fetchDailyStatus);
   const [claim, setClaim] = useState<DailyClaim | null>(null);
   const [isFolded, setIsFolded] = useState(false);
@@ -42,6 +49,7 @@ export function DailyGreeting({ theme }: { theme: WorldTheme }) {
     if (result.ok) {
       play("claim");
       setClaim(result.value);
+      onClaimed?.();
     } else {
       setError(result.error);
     }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatDayLabel,
   canClaim,
   dailyDay,
   daysBetween,
@@ -35,6 +36,34 @@ describe("dailyDay", () => {
     ["2027-01-01T04:00:00+09:00", "2027-01-01"],
   ])("%s は %s", (at, day) => {
     expect(dailyDay(new Date(at))).toBe(day);
+  });
+});
+
+describe("formatDayLabel", () => {
+  it.each([
+    ["2026-11-29", "11月29日（日）"],
+    ["2026-11-30", "11月30日（月）"],
+    ["2026-12-05", "12月5日（土）"],
+    ["2027-01-01", "1月1日（金）"],
+    ["2028-02-29", "2月29日（火）"],
+  ])("%s は %s", (day, label) => {
+    expect(formatDayLabel(day)).toBe(label);
+  });
+
+  it("端末の時間帯がどこでも、同じ曜日になる", () => {
+    const original = process.env.TZ;
+    try {
+      // 日本より西（日付が前の日になる）の時間帯でも、ずれない。
+      process.env.TZ = "America/Los_Angeles";
+      expect(formatDayLabel("2026-11-29")).toBe("11月29日（日）");
+    } finally {
+      process.env.TZ = original;
+    }
+  });
+
+  it("朝4時より前は、前の日として書く", () => {
+    expect(formatDayLabel(dailyDay(new Date("2026-11-30T03:59:00+09:00")))).toBe("11月29日（日）");
+    expect(formatDayLabel(dailyDay(new Date("2026-11-30T04:00:00+09:00")))).toBe("11月30日（月）");
   });
 });
 
