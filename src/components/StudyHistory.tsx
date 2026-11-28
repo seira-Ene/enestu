@@ -5,6 +5,7 @@ import {
 } from "@/domain/study-time";
 import type { ThemeTerms } from "@/themes/types";
 import { HEADING, ITEM, PANEL } from "./form-styles";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   terms: ThemeTerms;
@@ -41,7 +42,7 @@ export function StudyHistory({
           </button>
         </div>
       )}
-      {logs === null && error === null && <p>読み込んでいます…</p>}
+      {logs === null && error === null && <LoadingBlock />}
       {logs !== null && logs.length === 0 && (
         <p className="opacity-80">
           まだ記録がありません。最初の{terms.studySession}を始めましょう。

@@ -3,6 +3,7 @@ import { formatJstDateTime } from "@/domain/study-time";
 import type { QuizTerms } from "@/themes/types";
 import { HEADING, ITEM, PANEL } from "./form-styles";
 import { MISTAKE_LABELS } from "./MistakeReasonPicker";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   terms: QuizTerms;
@@ -28,7 +29,7 @@ export function AnswerHistory({ terms, logs, cards, error, onReload }: Props) {
           </button>
         </div>
       )}
-      {logs === null && error === null && <p>読み込んでいます…</p>}
+      {logs === null && error === null && <LoadingBlock />}
       {logs !== null && logs.length === 0 && (
         <p className="opacity-80">まだ解答がありません。</p>
       )}

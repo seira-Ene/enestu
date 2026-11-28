@@ -27,6 +27,7 @@ import {
   PRIMARY_BUTTON,
   TEXT_INPUT,
 } from "./form-styles";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   /** 世界線での、言語化の呼び方。 */
@@ -131,7 +132,7 @@ export function ExplainBoard({ title, onRank }: Props) {
             </button>
           </div>
         )}
-        {!isReady && loadError === null && <p>読み込んでいます…</p>}
+        {!isReady && loadError === null && <LoadingBlock />}
         {isReady && term === null && (
           <p>
             まだ用語がありません。

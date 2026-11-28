@@ -18,6 +18,7 @@ import type { ThemeQuest } from "@/themes/types";
 import { AiQuestAdvisor } from "./AiQuestAdvisor";
 import { HEADING, PANEL, PRIMARY_BUTTON } from "./form-styles";
 import { MISTAKE_LABELS } from "./MistakeReasonPicker";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   theme: ThemeQuest;
@@ -41,7 +42,7 @@ export function DailyQuest({ theme, remote }: Props) {
           </button>
         </div>
       )}
-      {data === null && error === null && <p>読み込んでいます…</p>}
+      {data === null && error === null && <LoadingBlock />}
       {data !== null && <QuestBody theme={theme} data={data} />}
       {data !== null && <AiQuestAdvisor onAdopted={reload} />}
     </section>
@@ -121,7 +122,7 @@ function QuestMeter({
         className="h-2 overflow-hidden rounded-full bg-background"
       >
         <div
-          className="h-full rounded-r bg-primary motion-safe:transition-[width]"
+          className="meter-fill h-full rounded-r bg-primary motion-safe:transition-[width]"
           style={{ width: `${(progress.current / progress.goal) * 100}%` }}
         />
       </div>

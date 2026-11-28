@@ -42,6 +42,7 @@ import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
 import { useSound } from "./SoundProvider";
 import { useWorld } from "./WorldProvider";
+import { LoadingBlock } from "./LoadingBlock";
 
 const MODES = [
   { id: "quiz", label: "一問一答" },
@@ -295,7 +296,7 @@ export function QuizScreen() {
                 </div>
               )}
               {cards.data === null && cards.error === null && (
-                <p>読み込んでいます…</p>
+                <LoadingBlock />
               )}
               {cards.data !== null && cards.data.length === 0 && (
                 <p>

@@ -3,6 +3,7 @@ import { fetchExplanationStats } from "@/lib/explain-api";
 import { useRemote } from "@/lib/use-remote";
 import { HEADING, ITEM, PANEL } from "./form-styles";
 import { RatioBar } from "./RatioBar";
+import { LoadingBlock } from "./LoadingBlock";
 
 /** 科目ごとの、言葉で説明できる度合い。 */
 export function ExplanationStats() {
@@ -24,7 +25,7 @@ export function ExplanationStats() {
           </button>
         </div>
       )}
-      {data === null && error === null && <p>読み込んでいます…</p>}
+      {data === null && error === null && <LoadingBlock />}
       {data !== null && data.length === 0 && (
         <p className="opacity-80">
           まだ記録がありません。テストの画面の「言語化」で説明すると、ここに出ます。
