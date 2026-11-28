@@ -86,7 +86,10 @@ export function CharacterHero({
           mood === "happy" ? "motion-safe:animate-hop" : ""
         }`}
       >
-        <CharacterArt theme={theme} kind="hero" />
+        {/* 待機中は、ゆっくり呼吸するように動く。 */}
+        <div className="breathe">
+          <CharacterArt theme={theme} kind="hero" />
+        </div>
       </div>
       <SpeechBubble
         name={name}

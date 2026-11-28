@@ -21,12 +21,18 @@ const PORTRAITS: Readonly<
 export function CharacterPortrait({
   theme,
   mood,
+  face = null,
 }: {
   theme: WorldTheme;
   mood: CharacterMood;
+  /** 画像があれば、喜んでいる絵か泣いている絵の顔に替える。 */
+  face?: "happy" | "sad" | null;
 }) {
   const { images } = theme.character;
-  if (images !== null) return <CharacterFace src={images.face} mood={mood} />;
+  if (images !== null) {
+    const expression = face === null ? null : { kind: face, src: images[face] };
+    return <CharacterFace src={images.face} mood={mood} expression={expression} />;
+  }
   const Portrait = PORTRAITS[theme.id];
   return <Portrait mood={mood} />;
 }

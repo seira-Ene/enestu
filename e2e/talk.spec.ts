@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TYPE_STEP_MS } from "../src/domain/expression";
 import { BURST_TAPS, BURST_WINDOW_MS } from "../src/domain/talk";
 import { cafe } from "../src/themes/cafe";
 import { openFirstTime, screen } from "./helpers";
@@ -11,7 +12,7 @@ function speech(page: Page) {
   return page.getByRole("region", { name: /の応援$/ }).locator("[aria-live]");
 }
 
-test("絵・吹き出し・ボタンのどれを押しても、毎回ちがうセリフを話す", async ({
+test("セリフを出し終われば、絵・吹き出し・ボタンのどれを押しても、毎回ちがうセリフを話す", async ({
   page,
 }) => {
   await openFirstTime(page);
@@ -29,6 +30,8 @@ test("絵・吹き出し・ボタンのどれを押しても、毎回ちがう�
   ];
   for (const act of actions) {
     const before = await speech(page).innerText();
+    // セリフを1文字ずつ出している途中に吹き出しを押すと、全文にするだけなので、出し終わるのを待つ。
+    await page.waitForTimeout([...before].length * TYPE_STEP_MS + 200);
     await act();
     await expect(speech(page)).not.toHaveText(before);
   }

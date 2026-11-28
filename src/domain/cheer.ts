@@ -86,6 +86,7 @@ export function quizMood(moment: QuizMoment): CharacterMood {
     case "good":
       return "happy";
     case "incorrect":
+    case "missStreak":
     case "retry":
       return "worried";
     case "setup":

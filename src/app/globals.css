@@ -448,3 +448,66 @@ body {
     scale: 0 1;
   }
 }
+
+/*
+ * キャラクターの演出。動きを減らす設定では、どれも出さない。
+ * - breathe：待機中に、ゆっくり呼吸するようにふくらむ（枠の中だけで動く）
+ * - type-char：セリフを1文字ずつ出す（文字は最初から全部ある。吹き出しを押すと全文）
+ * - face-expression：テストの丸い顔に重ねた表情。泣き顔は涙を落とし、しばらくして消える
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .breathe {
+      transform-origin: 50% 100%;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    .type-char {
+      animation: type-in 0.01s linear backwards;
+    }
+    [data-typed="skipped"] .type-char {
+      animation: none;
+    }
+
+    .face-expression {
+      animation: fade-in 0.2s ease-out;
+    }
+    .face-expression[data-face="sad"] {
+      animation: sad-flash 1.8s ease-in forwards;
+    }
+    .face-tear {
+      position: absolute;
+      /* 右目の下から落とす */
+      left: 62%;
+      top: 44%;
+      width: 7px;
+      height: 10px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: rgb(170 210 255 / 0.95);
+      animation: tear-drop 1.4s ease-in 0.2s both;
+    }
+  }
+}
+@keyframes breathe {
+  50% {
+    scale: 1.015;
+  }
+}
+@keyframes type-in {
+  from {
+    opacity: 0;
+  }
+}
+/* 泣き顔は1.5秒ほど見せてから、消して心配顔に戻す */
+@keyframes sad-flash {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

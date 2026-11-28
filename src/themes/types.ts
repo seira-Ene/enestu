@@ -134,6 +134,8 @@ export type QuizCheers = {
   readonly start: CheerLines;
   readonly correct: CheerLines;
   readonly incorrect: CheerLines;
+  /** 3問続けて不正解のとき。泣き顔と一緒に出る。 */
+  readonly missStreak: CheerLines;
   /** 結果：全問正解／あと少し／もう一度。 */
   readonly perfect: CheerLines;
   readonly good: CheerLines;

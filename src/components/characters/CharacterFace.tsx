@@ -2,13 +2,19 @@ import Image from "next/image";
 import { useHydrated } from "@/lib/use-hydrated";
 import type { CharacterMood } from "@/themes/types";
 
-/** 画像の丸い顔。絵は1枚なので、心配な表情は色と汗で表す。 */
+/**
+ * 画像の丸い顔。心配な表情は色と汗で表す。
+ * expression があれば、喜んでいる絵か泣いている絵の顔の部分を重ねる。
+ * 泣いている絵は、涙を1粒落とし、しばらくしたら消える（動きを減らす設定では消さない）。
+ */
 export function CharacterFace({
   src,
   mood,
+  expression = null,
 }: {
   src: string;
   mood: CharacterMood;
+  expression?: { kind: "happy" | "sad"; src: string } | null;
 }) {
   const isHydrated = useHydrated();
   const isWorried = mood === "worried";
@@ -39,6 +45,25 @@ export function CharacterFace({
             strokeWidth="2"
           />
         </svg>
+      )}
+      {/* 表情の絵は、汗の上に重ねる（泣き顔が消えたら、汗が見える）。 */}
+      {isHydrated && expression !== null && (
+        <span
+          key={expression.src}
+          data-face={expression.kind}
+          className="face-expression absolute inset-0 overflow-hidden rounded-full"
+        >
+          <Image
+            src={expression.src}
+            alt=""
+            width={640}
+            height={700}
+            unoptimized
+            // 縦長の絵の、顔のあたりを大きく見せる。
+            className="size-full origin-[50%_24%] scale-[1.9] object-cover object-top"
+          />
+          {expression.kind === "sad" && <span className="face-tear" />}
+        </span>
       )}
     </span>
   );
