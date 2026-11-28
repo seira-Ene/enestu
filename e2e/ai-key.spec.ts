@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createUser, login, openFirstTime, readAiKeyRow } from "./helpers";
+import { createUser, login, openFirstTime, readAiKeyRow, signInWithAiKey } from "./helpers";
 
 /** Gemini のキーと同じ形（AIza で始まる39文字）の見本。本物のキーではない。 */
 const KEY = `AIza${"Sy".repeat(15)}Exam1`;
@@ -32,9 +32,10 @@ test("ログインすると、キーを保存・差し替え・削除でき、�
   await expect(panel(page)).toContainText("キーはまだ登録していません。");
 
   const input = panel(page).getByLabel("Gemini のAPIキー");
-  await input.fill("AIza-short");
+  // 空白が入ったキーは、保存しない。
+  await input.fill("AIza 1234 5678");
   await panel(page).getByRole("button", { name: "キーを保存" }).click();
-  await expect(panel(page).getByRole("alert")).toContainText("Gemini のキーの形ではありません。");
+  await expect(panel(page).getByRole("alert")).toContainText("キーに空白や使えない文字が入っています。");
 
   await input.fill(KEY);
   await panel(page).getByRole("button", { name: "キーを保存" }).click();
@@ -68,6 +69,14 @@ test("ログインすると、キーを保存・差し替え・削除でき、�
     expect(body).not.toContain("v1.");
   }
   expect(await page.content()).not.toContain(KEY);
+});
+
+test("「AIza」で始まらない形のキーも保存でき、そのキーで Gemini につながる", async ({ page }) => {
+  // 発行元によって、39文字の「AIza…」以外の形もある。本物のキーではない。
+  const key = `AQ.${"Nw".repeat(24)}Fmt7`;
+  await signInWithAiKey(page, key);
+  await panel(page).getByRole("button", { name: "つながるか試す" }).click();
+  await expect(panel(page).getByRole("status")).toHaveText(/^Gemini につながりました/);
 });
 
 test("未ログインでは、キーを登録できない", async ({ page, request }) => {

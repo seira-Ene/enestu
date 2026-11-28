@@ -15,8 +15,19 @@ export type AiProvider = (typeof AI_PROVIDERS)[number];
  */
 export const AI_DAILY_LIMIT = 20;
 
-/** Gemini のキーの形。「AIza」で始まる39文字。 */
-const GEMINI_KEY = /^AIza[0-9A-Za-z_-]{35}$/;
+/**
+ * キーに使える文字。見える半角の文字だけ（空白・制御文字・全角は不可）。
+ * キーは HTTP のヘッダー（x-goog-api-key）で送るため、半角でないと送れない。
+ * 形は発行元によって変わるため、「AIza」で始まるかどうかなどは見ない。
+ */
+const KEY_CHARS = /^[\x21-\x7e]+$/;
+
+/**
+ * キーの長さ。末尾4文字を画面に出すので、短すぎるキーは断る（全部が見えてしまう）。
+ * 長い方は、DBの暗号文の上限（1000文字）に収まるようにする。
+ */
+export const AI_KEY_MIN_LENGTH = 8;
+export const AI_KEY_MAX_LENGTH = 200;
 
 export type AiKeyInput = { readonly provider: AiProvider; readonly key: string };
 
@@ -29,8 +40,13 @@ export function parseAiKeyInput(body: unknown): ParseResult<AiKeyInput> {
   if (typeof key !== "string") return fail("キーを入力してください。");
   const trimmed = key.trim();
   if (trimmed === "") return fail("キーを入力してください。");
-  if (!GEMINI_KEY.test(trimmed)) {
-    return fail("Gemini のキーの形ではありません。「AIza」で始まる39文字です。");
+  if (!KEY_CHARS.test(trimmed)) {
+    return fail("キーに空白や使えない文字が入っています。コピーしたキーをそのまま貼り付けてください。");
+  }
+  if (trimmed.length < AI_KEY_MIN_LENGTH || trimmed.length > AI_KEY_MAX_LENGTH) {
+    return fail(
+      `キーの長さが正しくありません（${AI_KEY_MIN_LENGTH}〜${AI_KEY_MAX_LENGTH}文字）。`,
+    );
   }
   return { ok: true, value: { provider, key: trimmed } };
 }
