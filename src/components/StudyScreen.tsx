@@ -39,6 +39,7 @@ import { StudyHistory } from "./StudyHistory";
 import { StudyTimer, type TimerPhase } from "./StudyTimer";
 import { useWorld } from "./WorldProvider";
 import { useCelebration } from "./Celebration";
+import { TodaySummary } from "./TodaySummary";
 import { useSound } from "./SoundProvider";
 
 export function StudyScreen() {
@@ -207,8 +208,13 @@ export function StudyScreen() {
 
   return (
     <ScreenLayout>
-      <ScreenHeader title="エネスタ" subtitle={theme.tagline} />
-      <DailyGreeting theme={theme} />
+      <ScreenHeader
+        title="エネスタ"
+        subtitle={theme.tagline}
+        summary={<TodaySummary remote={daily} />}
+      />
+      {/* ボーナスを受け取ったら、見出しの連続日数も読み直す。 */}
+      <DailyGreeting theme={theme} onClaimed={() => void daily.reload()} />
       {/* PC版では、左に絵とレベル、右にタイマーなどを並べる。 */}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_1fr] lg:items-start">
         <CharacterHero

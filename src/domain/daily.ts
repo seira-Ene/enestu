@@ -89,6 +89,14 @@ export function dailyDay(at: Date): string {
   return shifted.toISOString().slice(0, 10);
 }
 
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
+
+/** 日（YYYY-MM-DD）を「11月29日（日）」の形で書く。 */
+export function formatDayLabel(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  return `${date.getUTCMonth() + 1}月${date.getUTCDate()}日（${WEEKDAYS[date.getUTCDay()]}）`;
+}
+
 /** 2つの日（YYYY-MM-DD）の間の日数。 */
 export function daysBetween(from: string, to: string): number {
   const ms = Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`);
