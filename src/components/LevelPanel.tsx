@@ -11,6 +11,8 @@ import type { Remote } from "@/lib/use-remote";
 import type { WorldTheme } from "@/themes/types";
 import { HEADING, PANEL, SECONDARY_BUTTON } from "./form-styles";
 import { useSettings } from "./SettingsProvider";
+import { LoadingBlock } from "./LoadingBlock";
+import { CountUp } from "./CountUp";
 
 type Props = {
   theme: WorldTheme;
@@ -38,7 +40,7 @@ export function LevelPanel({ theme, remote }: Props) {
           </button>
         </div>
       )}
-      {data === null && error === null && <p>読み込んでいます…</p>}
+      {data === null && error === null && <LoadingBlock />}
       {data !== null && <LevelBody theme={theme} totals={data} />}
       <Link href="/gacha" className={SECONDARY_BUTTON}>
         ガチャを引く
@@ -92,7 +94,7 @@ function LevelBody({
           className="h-3 overflow-hidden rounded-full border border-accent bg-background"
         >
           <div
-            className="h-full bg-accent motion-safe:transition-[width] motion-safe:duration-700"
+            className="meter-fill h-full bg-accent motion-safe:transition-[width] motion-safe:duration-700"
             style={{
               width: `${needed === 0 ? 100 : (current / needed) * 100}%`,
             }}
@@ -103,7 +105,11 @@ function LevelBody({
             学習1分＝{XP_PER_MINUTE}、正解1問＝{XP_PER_CORRECT}
           </span>
           <span className="tabular-nums">
-            {needed === 0 ? "最大レベル" : `次まで ${needed - current}`}
+            {needed === 0 ? (
+              "最大レベル"
+            ) : (
+              <CountUp value={needed - current} format={(rest) => `次まで ${rest}`} />
+            )}
           </span>
         </p>
       </div>

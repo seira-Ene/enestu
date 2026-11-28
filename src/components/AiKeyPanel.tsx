@@ -11,6 +11,7 @@ import {
   SECONDARY_BUTTON,
   TEXT_INPUT,
 } from "./form-styles";
+import { LoadingBlock } from "./LoadingBlock";
 
 /** AIのAPIキー（BYOK）を登録する欄。ログインした人だけに出す。 */
 export function AiKeyPanel() {
@@ -87,7 +88,7 @@ export function AiKeyPanel() {
           {remote.error}
         </p>
       )}
-      {remote.data === null && remote.error === null && <p>読み込んでいます…</p>}
+      {remote.data === null && remote.error === null && <LoadingBlock />}
       {remote.data !== null && (
         <p className="text-sm">
           {saved === null ? "キーはまだ登録していません。" : `登録済み：…${saved.last4}`}

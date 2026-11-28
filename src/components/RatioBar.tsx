@@ -28,7 +28,7 @@ export function RatioBar({
         className="h-2 overflow-hidden rounded-full bg-surface"
       >
         <div
-          className="h-full rounded-r bg-accent"
+          className="meter-fill h-full rounded-r bg-accent"
           style={{ width: `${percent}%` }}
         />
       </div>

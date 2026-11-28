@@ -14,6 +14,7 @@ import type { WorldId } from "@/themes/types";
 import { ALERT, HEADING, ITEM, PANEL } from "./form-styles";
 import { rewardPreview, rewardText } from "./reward-text";
 import { useSound } from "./SoundProvider";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   remote: Remote<DailyStatus>;
@@ -55,7 +56,7 @@ export function DailyMissions({ remote, world }: Props) {
           </button>
         </div>
       )}
-      {data === null && error === null && <p>読み込んでいます…</p>}
+      {data === null && error === null && <LoadingBlock />}
       {data !== null && (
         <ul className="flex flex-col gap-2">
           {MISSIONS.map((mission) => (
@@ -147,7 +148,7 @@ function MissionRow({
           className="h-2 flex-1 overflow-hidden rounded-full border border-accent bg-surface"
         >
           <div
-            className="h-full bg-accent motion-safe:transition-[width]"
+            className="meter-fill h-full bg-accent motion-safe:transition-[width]"
             style={{ width: `${(current / goal) * 100}%` }}
           />
         </div>

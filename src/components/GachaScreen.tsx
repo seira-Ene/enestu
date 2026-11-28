@@ -26,6 +26,8 @@ import { PrizeCard } from "./PrizeCard";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
 import { useWorld } from "./WorldProvider";
+import { LoadingBlock } from "./LoadingBlock";
+import { CountUp } from "./CountUp";
 
 type Result = Pull & { readonly isNew: boolean };
 
@@ -107,13 +109,13 @@ function TicketPanel({
           </button>
         </div>
       )}
-      {data === null && remote.error === null && <p>読み込んでいます…</p>}
+      {data === null && remote.error === null && <LoadingBlock />}
       {data !== null && (
         <>
           <p className="flex items-baseline justify-between gap-2">
             <span>持っている券</span>
             <span className="font-display text-2xl text-primary tabular-nums">
-              {tickets}枚
+              <CountUp value={tickets} format={(count) => `${count}枚`} />
             </span>
           </p>
           <p className="text-sm">

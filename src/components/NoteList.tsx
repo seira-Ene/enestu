@@ -5,6 +5,7 @@ import { formatJstDateTime } from "@/domain/study-time";
 import { deleteNote } from "@/lib/notes-api";
 import type { Remote } from "@/lib/use-remote";
 import { ALERT, HEADING, ITEM, PANEL } from "./form-styles";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   title: string;
@@ -50,7 +51,7 @@ export function NoteList({ title, notes }: Props) {
           {message}
         </p>
       )}
-      {data === null && error === null && <p>読み込んでいます…</p>}
+      {data === null && error === null && <LoadingBlock />}
       {data !== null && data.length === 0 && (
         <p className="opacity-80">まだありません。スマホから送ってみましょう。</p>
       )}

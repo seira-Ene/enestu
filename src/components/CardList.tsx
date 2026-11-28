@@ -6,6 +6,7 @@ import type { Remote } from "@/lib/use-remote";
 import type { QuizTerms } from "@/themes/types";
 import { CardEditor, type CardDraft } from "./CardEditor";
 import { ALERT, HEADING, ITEM, PANEL } from "./form-styles";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   terms: QuizTerms;
@@ -80,7 +81,7 @@ export function CardList({ terms, cards }: Props) {
           {message}
         </p>
       )}
-      {data === null && error === null && <p>読み込んでいます…</p>}
+      {data === null && error === null && <LoadingBlock />}
       {data !== null && data.length === 0 && (
         <p className="opacity-80">まだカードがありません。</p>
       )}

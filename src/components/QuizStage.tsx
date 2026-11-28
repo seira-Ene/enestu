@@ -55,7 +55,7 @@ export function QuizStage({ theme, score, isHit, combo }: Props) {
           className="h-5 overflow-hidden rounded-[var(--decor-button-radius)] border-2 border-primary bg-background"
         >
           <div
-            className="h-full bg-primary motion-safe:transition-[width] motion-safe:duration-500"
+            className="meter-fill h-full bg-primary motion-safe:transition-[width] motion-safe:duration-500"
             style={{ width: `${gauge}%` }}
           />
         </div>

@@ -12,6 +12,7 @@ import {
   SECONDARY_BUTTON,
 } from "./form-styles";
 import { TermFields, type TermText } from "./TermFields";
+import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
   terms: Remote<ExplainTerm[]>;
@@ -88,7 +89,7 @@ export function TermList({ terms, subjects }: Props) {
           {message}
         </p>
       )}
-      {data === null && error === null && <p>読み込んでいます…</p>}
+      {data === null && error === null && <LoadingBlock />}
       {data !== null && data.length === 0 && (
         <p className="opacity-80">まだ用語がありません。</p>
       )}

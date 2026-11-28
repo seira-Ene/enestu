@@ -72,7 +72,9 @@ body {
   color: var(--theme-background);
   border-radius: var(--decor-button-radius);
   box-shadow: var(--decor-button-shadow);
-  transition: transform 0.1s;
+  transition:
+    transform 0.1s,
+    scale 0.1s ease-out;
   &:active {
     transform: translateY(2px);
   }
@@ -326,5 +328,123 @@ body {
   }
   to {
     opacity: 1;
+  }
+}
+
+/*
+ * 画面共通の動き。動きを減らす設定では、どれも出さない。
+ * - パネル：画面を開いたとき、上から順にふわっと出す（7つ目からは同時）
+ * - ボタン：押している間だけ少し縮む
+ * - ダイアログ：本体はふわっと大きく、後ろはゆっくり暗く
+ * - 読み込み中の帯：光がゆっくり横に流れる
+ * - バー：開いたとき、0から今の値まで伸びる
+ * ユーティリティ（Tailwindのクラス）が勝つよう、components の層に置く。
+ * 終わった後に transform を残さないよう、パネルとバーは backwards で止める。
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    main .panel:not(dialog, .panel .panel) {
+      animation: rise 0.35s ease-out backwards;
+    }
+    main .panel:not(dialog, .panel .panel):nth-child(2) {
+      animation-delay: 0.06s;
+    }
+    main .panel:not(dialog, .panel .panel):nth-child(3) {
+      animation-delay: 0.12s;
+    }
+    main .panel:not(dialog, .panel .panel):nth-child(4) {
+      animation-delay: 0.18s;
+    }
+    main .panel:not(dialog, .panel .panel):nth-child(5) {
+      animation-delay: 0.24s;
+    }
+    main .panel:not(dialog, .panel .panel):nth-child(6) {
+      animation-delay: 0.3s;
+    }
+    main .panel:not(dialog, .panel .panel):nth-child(n + 7) {
+      animation-delay: 0.36s;
+    }
+
+    :is(button, .button-primary, .button-secondary) {
+      transition:
+        scale 0.1s ease-out,
+        transform 0.1s;
+    }
+    :is(button, .button-primary, .button-secondary):not(:disabled):active {
+      scale: 0.97;
+    }
+
+    dialog[open] {
+      animation: dialog-in 0.25s ease-out;
+    }
+    dialog[open]::backdrop {
+      animation: fade-in 0.3s ease-out;
+    }
+
+    .loading-bar {
+      background-image: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--theme-surface) 70%, transparent),
+        transparent
+      );
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    .meter-fill {
+      transform-origin: left;
+      animation: meter-grow 0.8s ease-out backwards;
+    }
+  }
+
+  /* マウスを乗せたとき（PCなど）。色だけを変える */
+  @media (hover: hover) {
+    .button-primary:not(:disabled):hover {
+      filter: brightness(1.08);
+    }
+    .button-secondary:not(:disabled):hover {
+      border-color: color-mix(in srgb, var(--theme-accent) 70%, var(--theme-text));
+    }
+  }
+
+  /* 読み込み中の帯。世界線の文字色を薄くして使う */
+  .loading-bar {
+    display: block;
+    height: 0.9rem;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--theme-text) 12%, transparent);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes meter-grow {
+  from {
+    scale: 0 1;
   }
 }
