@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { AccountProvider } from "@/components/AccountProvider";
+import { CelebrationProvider } from "@/components/Celebration";
 import { BottomNav } from "@/components/BottomNav";
 import { SettingsProvider } from "@/components/SettingsProvider";
 import { SideNav } from "@/components/SideNav";
@@ -39,9 +40,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SettingsProvider>
             <WorldProvider>
               <SoundProvider>
-                <SideNav />
-                {children}
-                <BottomNav />
+                <CelebrationProvider>
+                  <SideNav />
+                  {children}
+                  <BottomNav />
+                </CelebrationProvider>
               </SoundProvider>
             </WorldProvider>
           </SettingsProvider>

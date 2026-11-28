@@ -87,9 +87,28 @@ function Detective() {
       </svg>
       <div className="absolute -right-16 bottom-32 size-48 rounded-full border-[10px] border-[#8a5a2b]/15" />
       <div className="absolute top-40 -left-14 size-40 rounded-full border-[8px] border-[#8a5a2b]/15" />
+      {/* 左上のランプの明かりが、ゆっくり揺れる。 */}
+      <div className="scene-lamp absolute -top-40 -left-24 h-[70vh] w-[70vh] origin-[30%_0] rounded-full bg-[radial-gradient(circle,#fff4d066,transparent_62%)]" />
+      {/* 光の中を、ほこりの粒が漂う。 */}
+      {DUST.map(({ left, top, delay, size }) => (
+        <span
+          key={left}
+          className="scene-dust absolute rounded-full bg-[#fffaf0]"
+          style={{ left, top, width: size, height: size, animationDelay: delay }}
+        />
+      ))}
     </>
   );
 }
+
+const DUST = [
+  { left: "8%", top: "48%", delay: "0s", size: 3 },
+  { left: "18%", top: "62%", delay: "-3s", size: 2 },
+  { left: "27%", top: "40%", delay: "-6s", size: 3 },
+  { left: "12%", top: "75%", delay: "-9s", size: 2 },
+  { left: "34%", top: "56%", delay: "-11s", size: 4 },
+  { left: "22%", top: "30%", delay: "-13s", size: 2 },
+];
 
 function Live() {
   return (

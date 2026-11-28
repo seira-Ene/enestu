@@ -41,6 +41,7 @@ import { QuizResult } from "./QuizResult";
 import { QuizStage } from "./QuizStage";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
+import { useCelebration } from "./Celebration";
 import { useSound } from "./SoundProvider";
 import { useWorld } from "./WorldProvider";
 import { LoadingBlock } from "./LoadingBlock";
@@ -81,6 +82,7 @@ export function QuizScreen() {
   } | null>(null);
   const [run, setRun] = useState<QuizRun | null>(null);
   const { play } = useSound();
+  const { celebrate } = useCelebration();
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -172,6 +174,10 @@ export function QuizScreen() {
     const results = [...run.results, isCorrect];
     setRun({ ...run, results, judged: null });
     if (results.length === run.queue.length) {
+      // 全問正解は大きめ、そのほかで解き終えたら小さめにお祝いする（「もう一度」ではしない）。
+      const rank = rankQuiz(scoreQuiz(results));
+      if (rank === "perfect") celebrate("big");
+      if (rank === "good") celebrate("small");
       await Promise.all([history.reload(), progress.reload()]);
     }
   }
