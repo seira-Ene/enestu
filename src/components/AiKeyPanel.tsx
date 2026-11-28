@@ -105,7 +105,7 @@ export function AiKeyPanel() {
             onChange={(event) => setKey(event.target.value)}
             autoComplete="off"
             spellCheck={false}
-            placeholder="AIza…"
+            placeholder="Google AI Studio で発行したキー"
             className={TEXT_INPUT}
           />
         </label>

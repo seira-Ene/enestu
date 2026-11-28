@@ -8,6 +8,7 @@ import {
   createUser,
   login,
   openFirstTime,
+  signInWithAiKey,
 } from "./helpers";
 
 const SUPER_OR_ABOVE =
@@ -233,4 +234,34 @@ test(`ログイン中は1日${GACHA_DAILY_LIMITS.device}回を超えても引け
   await startPull(guest, "単発");
   await expect(ticketPanel(guest).getByRole("alert")).toHaveText(gachaLimitMessage("device"));
   await context.close();
+});
+
+test("AIのキーを登録したログイン中の人も、続けて何回も引ける", async ({ page }) => {
+  const user = await signInWithAiKey(page);
+  // 単発5回と10連3回で35枚。
+  await addStudy({ user }, 35 * 30);
+  await page.goto("/gacha");
+  await expect(tickets(page, 35)).toBeVisible();
+
+  let left = 35;
+  for (const label of ["単発", "単発", "10連", "単発", "10連", "単発", "10連", "単発"] as const) {
+    await pull(page, label);
+    left -= label === "単発" ? 1 : 10;
+    await expect(tickets(page, left)).toBeVisible();
+    await expect(ticketPanel(page).getByRole("alert")).toHaveCount(0);
+  }
+  expect(left).toBe(0);
+  await expect(ticketPanel(page).getByRole("button", { name: /^単発/ })).toBeDisabled();
+});
+
+test("引くボタンをすばやく2回押しても、1回だけ引く", async ({ page }) => {
+  const device = await useDevice(page);
+  await addStudy({ device }, 3 * 30);
+  await openFirstTime(page, "/gacha");
+  await expect(tickets(page, 3)).toBeVisible();
+  await ticketPanel(page).getByRole("button", { name: /^単発/ }).dblclick();
+  await reveal(page).getByRole("button", { name: "飛ばす" }).click();
+  await reveal(page).getByRole("button", { name: "閉じる" }).click();
+  await expect(tickets(page, 2)).toBeVisible();
+  await expect(page.getByRole("region", { name: "引いた結果" }).getByRole("listitem")).toHaveCount(1);
 });
