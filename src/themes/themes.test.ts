@@ -99,6 +99,16 @@ describe.each(WORLD_IDS)("世界線 %s", (id) => {
     }
   });
 
+  it("3問続けて不正解のときの励ましが3つ以上あり、ほかと違い、長すぎない", () => {
+    const { missStreak, incorrect } = theme.quiz.cheers;
+    expect(missStreak.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(missStreak).size).toBe(missStreak.length);
+    for (const line of missStreak) {
+      expect([...line].length).toBeLessThanOrEqual(40);
+      expect(incorrect).not.toContain(line);
+    }
+  });
+
   it("その日初めて開いたときのセリフが揃っていて、長すぎない", () => {
     const { missed, returned, milestone } = theme.character.greeting;
     expect(missed.length).toBeGreaterThanOrEqual(3);

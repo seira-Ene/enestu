@@ -6,9 +6,11 @@ type Props = {
   theme: WorldTheme;
   mood: CharacterMood;
   lines: readonly string[];
+  /** 丸い顔を、喜んでいる絵か泣いている絵に替える。 */
+  face?: "happy" | "sad" | null;
 };
 
-export function CharacterPanel({ theme, mood, lines }: Props) {
+export function CharacterPanel({ theme, mood, lines, face = null }: Props) {
   const { name } = theme.character;
   return (
     <section
@@ -22,8 +24,8 @@ export function CharacterPanel({ theme, mood, lines }: Props) {
           mood === "happy" ? "motion-safe:animate-hop" : ""
         }`}
       >
-        <span className="size-28 rounded-full border-4 border-primary bg-surface">
-          <CharacterPortrait theme={theme} mood={mood} />
+        <span className="breathe size-28 rounded-full border-4 border-primary bg-surface">
+          <CharacterPortrait theme={theme} mood={mood} face={face} />
         </span>
       </div>
       <SpeechBubble name={name} lines={lines} className="min-h-24 flex-1" />

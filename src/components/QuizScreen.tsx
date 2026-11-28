@@ -11,6 +11,7 @@ import {
   selectQuizCheer,
   type QuizMoment,
 } from "@/domain/cheer";
+import { isMissStreak, quizFace } from "@/domain/expression";
 import type { ExplanationRank } from "@/domain/explanation";
 import {
   listSubjects,
@@ -217,6 +218,7 @@ export function QuizScreen() {
               theme={theme}
               mood={quizMood(moment)}
               lines={[cheer]}
+              face={quizFace(moment)}
             />
           )}
           {run !== null && current === undefined && (
@@ -378,5 +380,7 @@ function toMoment(run: QuizRun | null): QuizMoment {
     return rankQuiz(scoreQuiz(run.results));
   }
   if (run.judged === null) return "start";
-  return run.judged.isCorrect ? "correct" : "incorrect";
+  if (run.judged.isCorrect) return "correct";
+  // 3問続けて不正解なら、泣き顔と励ましのセリフにする（正誤を手で直したら数え直す）。
+  return isMissStreak(answered(run)) ? "missStreak" : "incorrect";
 }
