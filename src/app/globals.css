@@ -511,3 +511,223 @@ body {
     opacity: 0;
   }
 }
+
+/*
+ * 世界線ごとのお祝いの粒。動きの強さは、粒ごとの CSS 変数（--scale・--drift など）で受け取る。
+ * 長さと遅れは、画面側が style で渡す。動きを減らす設定では、そもそも出さない。
+ */
+.cel-particle {
+  position: absolute;
+  display: block;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-celebration] {
+    display: none;
+  }
+}
+
+/* ダンジョン：火の粉 */
+.cel-spark {
+  width: calc(12px * var(--scale));
+  height: calc(12px * var(--scale));
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fffbe0, #ffc04d 50%, #ff6a1f);
+  box-shadow:
+    0 0 8px 3px #ffb347,
+    0 0 22px 6px rgb(255 120 40 / 0.55);
+  animation-name: spark-rise;
+}
+.cel-spark[data-variant="1"] {
+  background: radial-gradient(circle, #fffbe6, #ffd166 60%, #ff9a3c);
+}
+@keyframes spark-rise {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), var(--rise)) scale(1);
+  }
+}
+
+/* 乙女：花びら */
+.cel-petal {
+  width: calc(18px * var(--scale));
+  height: calc(18px * var(--scale));
+  fill: #f3a6bd;
+  animation-name: petal-burst;
+}
+.cel-petal[data-variant="1"] {
+  fill: #ffc7d9;
+}
+.cel-petal[data-variant="2"] {
+  fill: #fff5f8;
+}
+@keyframes petal-burst {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(calc(var(--turn) / 3));
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 32vh)) scale(0.9) rotate(var(--turn));
+  }
+}
+
+/* 探偵：星形のきらめき */
+.cel-star {
+  width: calc(22px * var(--scale));
+  height: calc(22px * var(--scale));
+  background: #e8b84a;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px #fff3c4);
+  animation-name: star-twinkle;
+}
+.cel-star[data-variant="1"] {
+  background: #c98a2b;
+}
+.cel-star[data-variant="2"] {
+  background: #fffaf0;
+}
+@keyframes star-twinkle {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(0);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--turn));
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.2) rotate(calc(var(--turn) * 2));
+  }
+}
+
+/* ライブ：紙吹雪 */
+.cel-confetti {
+  width: calc(8px * var(--scale));
+  height: calc(14px * var(--scale));
+  border-radius: 2px;
+  background: #ff4fa3;
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+}
+.cel-confetti[data-variant="1"] {
+  background: #4de3ff;
+}
+.cel-confetti[data-variant="2"] {
+  background: #b06bff;
+}
+@keyframes confetti-fall {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 105vh) rotate(var(--turn));
+  }
+}
+
+/* カフェ：コーヒー豆・ハート・湯気 */
+.cel-bean {
+  width: calc(14px * var(--scale));
+  height: calc(10px * var(--scale));
+  border-radius: 50%;
+  background:
+    linear-gradient(100deg, transparent 46%, #3b2314 47% 53%, transparent 54%),
+    #6b4226;
+  animation-name: bean-pop;
+}
+.cel-heart {
+  width: calc(16px * var(--scale));
+  height: calc(16px * var(--scale));
+  background: #e87a90;
+  clip-path: path("M8 15 1.5 8.5A4 4 0 0 1 8 3.2 4 4 0 0 1 14.5 8.5Z");
+  animation-name: treat-rise;
+}
+.cel-steam {
+  width: calc(22px * var(--scale));
+  height: calc(34px * var(--scale));
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.75);
+  filter: blur(6px);
+  animation-name: treat-rise;
+}
+@keyframes bean-pop {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--drift) / 2), var(--rise)) rotate(calc(var(--turn) / 2));
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 0) rotate(var(--turn));
+  }
+}
+@keyframes treat-rise {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--drift) / 3), calc(var(--rise) * 1.4)) scale(1.1);
+  }
+}
+
+/* 探偵の背景：ランプの明かりと、ほこりの粒 */
+@media (prefers-reduced-motion: no-preference) {
+  .scene-lamp {
+    animation: lamp 7s ease-in-out infinite alternate;
+  }
+  .scene-dust {
+    animation: dust 14s linear infinite;
+  }
+}
+@keyframes lamp {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+@keyframes dust {
+  from {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: translate(40px, -55vh);
+  }
+}

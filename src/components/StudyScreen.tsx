@@ -38,6 +38,7 @@ import { useSettings } from "./SettingsProvider";
 import { StudyHistory } from "./StudyHistory";
 import { StudyTimer, type TimerPhase } from "./StudyTimer";
 import { useWorld } from "./WorldProvider";
+import { useCelebration } from "./Celebration";
 import { useSound } from "./SoundProvider";
 
 export function StudyScreen() {
@@ -49,6 +50,7 @@ export function StudyScreen() {
   const progress = useRemote(fetchProgress);
   const daily = useRemote(fetchDailyStatus);
   const { play } = useSound();
+  const { celebrate } = useCelebration();
   /** 直前の記録を保存する前のレベル。 */
   const [previousLevel, setPreviousLevel] = useState<number | null>(null);
   /** URLの ?subject= で指定された科目。 */
@@ -151,6 +153,7 @@ export function StudyScreen() {
       return;
     }
     play("save");
+    celebrate("small");
     setPreviousLevel(progress.data && levelState(progress.data).level);
     await Promise.all([
       loadLogs(),

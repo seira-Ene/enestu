@@ -19,6 +19,7 @@
    - `src/components/characters/index.tsx` の `PORTRAITS`
    - `src/components/Backdrop.tsx` の `SCENES`
    - `src/components/StageArt.tsx` の `ARTS`
+   - `src/components/Celebration.tsx` の `CELEBRATIONS`
 5. テストの追加は不要。`src/themes/themes.test.ts` が全世界線を検査する。新しい決まりを作ったら、ここに検査を足す。
 6. 画面コンポーネントは変更・複製しない。変更が必要なら、`WorldTheme` 型の見直しを計画として提案する。
 7. `AGENTS.md` の完了条件をすべて満たし、320pxと375pxの画面を目で確認する。

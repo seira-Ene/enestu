@@ -6,6 +6,7 @@ import {
 } from "@/domain/progress";
 import type { WorldTheme } from "@/themes/types";
 import { CharacterArt } from "./CharacterArt";
+import { useCelebration } from "./Celebration";
 import { useSound } from "./SoundProvider";
 
 type Props = {
@@ -26,12 +27,15 @@ export function LevelUpBanner({
   hasArt,
 }: Props) {
   const { play } = useSound();
+  const { celebrate } = useCelebration();
   const level = totals === null ? null : levelState(totals).level;
   const isLevelUp = level !== null && previousLevel !== null && level > previousLevel;
-  // 上がったときに1回だけ鳴らす。
+  // 上がったときに1回だけ鳴らし、大きめにお祝いする。
   useEffect(() => {
-    if (isLevelUp) play("levelup");
-  }, [isLevelUp, level, play]);
+    if (!isLevelUp) return;
+    play("levelup");
+    celebrate("big");
+  }, [isLevelUp, level, play, celebrate]);
 
   if (!isLevelUp || level === null || previousLevel === null) return null;
   const hasNewRank = unlockedRankCount(level) > unlockedRankCount(previousLevel);
