@@ -91,6 +91,16 @@ export function notEnoughTickets(): Response {
   );
 }
 
+/** 交換に使う素材が足りない。 */
+export function notEnoughMaterials(): Response {
+  return problem(409, "materials", "素材が足りません。");
+}
+
+/** その世界線の特別な称号は、もう交換した。 */
+export function alreadyExchanged(): Response {
+  return problem(409, "exchanged", "この称号は、もう交換しました。");
+}
+
 /** DBのトリガーが、件数の上限で止めたか。 */
 export function isRowLimit(error: { message?: string } | null): boolean {
   return error?.message === ROW_LIMIT_MESSAGE;

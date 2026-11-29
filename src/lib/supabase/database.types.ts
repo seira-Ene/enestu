@@ -317,9 +317,47 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      /** 素材の交換。追記は交換の関数だけが行い、本人は読むだけ。 */
+      material_exchanges: {
+        Row: {
+          id: number;
+          device_id: string | null;
+          user_id: string | null;
+          kind: string;
+          world_id: string;
+          tickets: number;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      /** 交換で使った素材。 */
+      material_spends: {
+        Row: {
+          id: number;
+          exchange_id: number;
+          device_id: string | null;
+          user_id: string | null;
+          item_id: string;
+          count: number;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
+      material_exchange: {
+        Args: { p_device_id: string; p_kind: string; p_world_id: string };
+        Returns: { kind: string; tickets: number; title_id: string | null }[];
+      };
+      my_material_exchange: {
+        Args: { p_kind: string; p_world_id: string };
+        Returns: { kind: string; tickets: number; title_id: string | null }[];
+      };
       daily_claim: {
         Args: { p_device_id: string; p_kind: string; p_world_id: string };
         Returns: DailyClaimRow[];

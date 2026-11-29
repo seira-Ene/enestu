@@ -5,12 +5,16 @@ import {
   type Pull,
   type PullCount,
 } from "@/domain/gacha";
-import type { WorldId } from "@/themes/types";
+import type { ExchangeKind, ExchangeResult } from "@/domain/exchange";
+import { isWorldId, type WorldId } from "@/themes/types";
 import { getField, postForField, type ApiResult } from "./api-client";
 
 export type GachaState = {
   readonly status: GachaStatus;
+  /** 持っている景品。交換で使い切った素材は 0 で残る。 */
   readonly collection: readonly OwnedPrize[];
+  /** 特別な称号と交換した世界線。 */
+  readonly crafted: readonly WorldId[];
 };
 
 export function fetchGacha(): Promise<ApiResult<GachaState>> {
@@ -29,12 +33,34 @@ export function pullGacha(
   );
 }
 
+/** 素材を交換する。足りるか・どれを使うかはDBが決める。 */
+export function exchangeMaterials(
+  kind: ExchangeKind,
+  world: WorldId,
+): Promise<ApiResult<ExchangeResult>> {
+  return postForField("/api/gacha/exchange", { kind, world }, "exchange", isExchangeResult);
+}
+
+function isExchangeResult(value: unknown): value is ExchangeResult {
+  if (typeof value !== "object" || value === null) return false;
+  const { kind, tickets, titleId }: Partial<Record<keyof ExchangeResult, unknown>> = value;
+  return (
+    (kind === "ticket_n" || kind === "ticket_r" || kind === "title") &&
+    isCount(tickets) &&
+    (titleId === null || typeof titleId === "string")
+  );
+}
+
 function isGachaState(value: unknown): value is GachaState {
   if (typeof value !== "object" || value === null) return false;
-  const { status, collection }: Partial<Record<keyof GachaState, unknown>> =
+  const { status, collection, crafted }: Partial<Record<keyof GachaState, unknown>> =
     value;
   return (
-    isStatus(status) && Array.isArray(collection) && collection.every(isOwned)
+    isStatus(status) &&
+    Array.isArray(collection) &&
+    collection.every(isOwned) &&
+    Array.isArray(crafted) &&
+    crafted.every(isWorldId)
   );
 }
 
@@ -49,7 +75,7 @@ function isStatus(value: unknown): value is GachaStatus {
 function isOwned(value: unknown): value is OwnedPrize {
   if (typeof value !== "object" || value === null) return false;
   const { itemId, copies }: Partial<Record<keyof OwnedPrize, unknown>> = value;
-  return typeof itemId === "string" && isCount(copies) && copies > 0;
+  return typeof itemId === "string" && isCount(copies);
 }
 
 function isPull(value: unknown): value is Pull {

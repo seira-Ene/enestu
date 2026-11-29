@@ -9,17 +9,19 @@ import {
   success,
 } from "@/lib/api-response";
 import { resolveOwner, type Owner } from "@/lib/owner";
+import { readCraftedWorlds } from "@/lib/titles-server";
 
-/** 券の状態と、持っている景品を返す。 */
+/** 券の状態と、持っている景品と、特別な称号と交換した世界線を返す。 */
 export async function GET(request: Request): Promise<Response> {
   const owner = await resolveOwner(request);
   if (!owner.ok) return owner.response;
 
   const action = "ガチャの読み込み";
   try {
-    const [status, collection] = await Promise.all([
+    const [status, collection, crafted] = await Promise.all([
       readStatus(owner.value),
       readCollection(owner.value),
+      readCraftedWorlds(owner.value),
     ]);
     if (status.error) return serverError(action, status.error);
     if (collection.error) return serverError(action, collection.error);
@@ -36,6 +38,7 @@ export async function GET(request: Request): Promise<Response> {
           itemId: item.item_id,
           copies: item.copies,
         })),
+        crafted,
       },
     });
   } catch (error) {

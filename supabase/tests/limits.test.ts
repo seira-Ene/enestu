@@ -1,3 +1,4 @@
+import { EXCHANGE_DAILY_LIMIT } from "@/domain/exchange";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -225,12 +226,16 @@ describe("設定", () => {
         return [String(row.table), [Number(args?.[1]), args?.[2]]];
       }),
     );
-    const expected = Object.fromEntries(
-      (Object.keys(ROW_LIMITS) as LimitedTable[]).map((table) => [
-        table,
-        [ROW_LIMITS[table].count, ROW_LIMITS[table].perDay ? "1 day" : ""],
-      ]),
-    );
+    const expected = {
+      ...Object.fromEntries(
+        (Object.keys(ROW_LIMITS) as LimitedTable[]).map((table) => [
+          table,
+          [ROW_LIMITS[table].count, ROW_LIMITS[table].perDay ? "1 day" : ""],
+        ]),
+      ),
+      // 素材の交換は関数だけが書くので、上限を超えたときの動きは exchange.test.ts で確かめる。
+      material_exchanges: [EXCHANGE_DAILY_LIMIT, "1 day"],
+    };
     expect(actual).toEqual(expected);
   });
 });

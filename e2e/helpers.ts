@@ -161,7 +161,7 @@ export function screen(page: Page): Locator {
   return page.locator("main:visible");
 }
 
-/** 称号を試すため、その端末がその景品（例：cafe-ssr1）を引いたことにする。 */
-export async function addPrize(device: string, itemId: string): Promise<void> {
-  await control(`add-prize?device=${device}&item=${itemId}`);
+/** 称号と交換を試すため、その端末がその景品（例：cafe-ssr1）を count 回引いたことにする。 */
+export async function addPrize(device: string, itemId: string, count = 1): Promise<void> {
+  await control(`add-prize?device=${device}&item=${itemId}&count=${count}`);
 }

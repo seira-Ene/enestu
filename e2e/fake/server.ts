@@ -246,14 +246,15 @@ class Backend {
         return {};
       }
       case "/control/add-prize": {
-        // 称号を試すため、その端末がその景品を引いたことにする。
+        // 称号と交換を試すため、その端末がその景品を count 回引いたことにする。
         const device = url.searchParams.get("device") ?? "";
         const item = url.searchParams.get("item") ?? "";
+        const count = Number(url.searchParams.get("count") ?? "1");
         await this.exclusive(() =>
           this.db.asOwner(
             `insert into gacha_pulls (device_id, batch_id, seq, item_id)
-             values ($1, gen_random_uuid(), 1, $2)`,
-            [device, item],
+             select $1, gen_random_uuid(), 1, $2 from generate_series(1, $3::int)`,
+            [device, item, count],
           ),
         );
         return {};

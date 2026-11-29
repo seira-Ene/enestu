@@ -171,6 +171,16 @@ describe.each(WORLD_IDS)("世界線 %s", (id) => {
     expect(theme.progress.ranks).not.toContain(titleFromPrizeName(name));
   });
 
+  it("特別な称号は短く、ほかの称号と重ならず、セリフは長すぎない", () => {
+    const { name, text } = theme.gacha.specialTitle;
+    expect([...name].length).toBeLessThanOrEqual(10);
+    expect(name).not.toMatch(/[「」]/);
+    expect(theme.progress.ranks).not.toContain(name);
+    expect(titleFromPrizeName(theme.gacha.prizes[TITLE_SLOT].name)).not.toBe(name);
+    expect([...text].length).toBeLessThanOrEqual(40);
+    expect(text).not.toMatch(/^「|」$/);
+  });
+
   it("キャラクターの絵が public/ にあり、重すぎない", () => {
     const { images } = theme.character;
     if (images === null) return;
@@ -200,6 +210,7 @@ describe("世界線どうしの違い", () => {
       all.map((t) => t.decor.ornament),
       all.map((t) => t.character.images?.scene ?? t.id),
       all.map((t) => t.quiz.stage.gaugeLabel),
+      all.map((t) => t.gacha.specialTitle.name),
     ]) {
       expect(new Set(pick).size).toBe(WORLD_IDS.length);
     }

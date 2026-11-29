@@ -7,19 +7,25 @@ import { fail, type ParseResult } from "./validation";
  * セットできる称号。
  * rank：レベルで解放した称号（世界線の ranks の何番目か、1から）。
  * item：ガチャで当てた称号（その世界線の TITLE_SLOT の景品）。
+ * craft：素材の交換でもらった、その世界線の特別な称号。
  * IDの形は supabase/migrations の user_settings_title_id_check と合わせる。
  */
 export type TitleRef =
   | { readonly kind: "rank"; readonly world: WorldId; readonly index: number }
-  | { readonly kind: "item"; readonly world: WorldId };
+  | { readonly kind: "item" | "craft"; readonly world: WorldId };
 
 /** ガチャの景品のうち、称号の枠。 */
 export const TITLE_SLOT = "ssr1";
 
 export function titleId(ref: TitleRef): string {
-  return ref.kind === "rank"
-    ? `rank:${ref.world}:${ref.index}`
-    : `item:${gachaItemId(ref.world, TITLE_SLOT)}`;
+  switch (ref.kind) {
+    case "rank":
+      return `rank:${ref.world}:${ref.index}`;
+    case "item":
+      return `item:${gachaItemId(ref.world, TITLE_SLOT)}`;
+    case "craft":
+      return `craft:${ref.world}`;
+  }
 }
 
 /** 称号のIDを読む。決まった形でなければ null。 */
@@ -37,13 +43,20 @@ export function parseTitleId(id: string): TitleRef | null {
     if (!isWorldId(world) || slot !== TITLE_SLOT) return null;
     return { kind: "item", world };
   }
+  const craft = /^craft:([a-z]+)$/.exec(id);
+  if (craft !== null) {
+    const [, world] = craft;
+    return isWorldId(world) ? { kind: "craft", world } : null;
+  }
   return null;
 }
 
-/** 持っている称号のID。世界線の順に、レベルの称号、ガチャの称号の順で並べる。 */
+/** 持っている称号のID。世界線の順に、レベルの称号、ガチャの称号、特別な称号の順で並べる。 */
 export function ownedTitleIds(
   level: number,
   collection: readonly OwnedPrize[],
+  /** 特別な称号と交換した世界線。 */
+  crafted: readonly WorldId[] = [],
 ): string[] {
   const ranks = unlockedRankCount(level);
   return WORLD_IDS.flatMap((world) => {
@@ -52,7 +65,11 @@ export function ownedTitleIds(
     );
     const item = gachaItemId(world, TITLE_SLOT);
     const hasItem = collection.some((prize) => prize.itemId === item && prize.copies > 0);
-    return hasItem ? [...ids, titleId({ kind: "item", world })] : ids;
+    return [
+      ...ids,
+      ...(hasItem ? [titleId({ kind: "item", world })] : []),
+      ...(crafted.includes(world) ? [titleId({ kind: "craft", world })] : []),
+    ];
   });
 }
 
