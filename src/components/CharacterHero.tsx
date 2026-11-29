@@ -14,6 +14,8 @@ type Props = {
   talkLines: readonly string[];
   /** 短い間に何度も押されたときのセリフ。 */
   burstLines: readonly string[];
+  /** 一枚絵を、喜んでいる絵か拗ねた絵に替える。 */
+  expression?: "happy" | "sad" | null;
 };
 
 /** 話しかけられたときの、小さな身ぶり。 */
@@ -41,6 +43,7 @@ export function CharacterHero({
   lines,
   talkLines,
   burstLines,
+  expression = null,
 }: Props) {
   const { name, images } = theme.character;
   const artRef = useRef<HTMLDivElement>(null);
@@ -78,7 +81,8 @@ export function CharacterHero({
     <section aria-label={`${name}の応援`} className="flex flex-col">
       <div
         // 表情が変わったら、動きをやり直す。
-        key={mood}
+        key={`${mood}-${expression ?? "none"}`}
+        data-expression={expression ?? undefined}
         ref={artRef}
         // キー操作と読み上げは、吹き出しのボタンが受け持つ。
         onClick={handleTalk}
@@ -88,7 +92,10 @@ export function CharacterHero({
       >
         {/* 待機中は、ゆっくり呼吸するように動く。 */}
         <div className="breathe">
-          <CharacterArt theme={theme} kind="hero" />
+          <CharacterArt
+            theme={theme}
+            kind={expression === null ? "hero" : expression === "happy" ? "heroHappy" : "heroSad"}
+          />
         </div>
       </div>
       <SpeechBubble

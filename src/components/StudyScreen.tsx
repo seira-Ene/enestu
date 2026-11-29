@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { selectCheers, studyMood, type StudyStatus } from "@/domain/cheer";
+import { selectCheers, selectHomeMoodLine, studyMood, type StudyStatus } from "@/domain/cheer";
 import { fillHeroName } from "@/domain/hero-name";
 import { burstLinesFor } from "@/domain/talk";
 import { levelState, unlockedRankCount } from "@/domain/progress";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/active-session";
 import { fetchProgress } from "@/lib/progress-api";
 import { fetchStats } from "@/lib/stats-api";
+import { homeMood } from "@/domain/daily";
 import { fetchDailyStatus } from "@/lib/daily-api";
 import { fetchTodayLogs, saveStudyLog } from "@/lib/study-log-api";
 import { useRemote } from "@/lib/use-remote";
@@ -50,6 +51,8 @@ export function StudyScreen() {
   const stats = useRemote(fetchStats);
   const progress = useRemote(fetchProgress);
   const daily = useRemote(fetchDailyStatus);
+  /** 表情が変わる日のセリフを選ぶ乱数。描き直しても変えない。 */
+  const [moodSeed] = useState(() => Math.floor(Math.random() * 1000));
   const { play } = useSound();
   const { celebrate } = useCelebration();
   /** 直前の記録を保存する前のレベル。 */
@@ -187,10 +190,15 @@ export function StudyScreen() {
           ...theme.cheers,
           welcome: fillHeroName(theme.cheers.namedWelcome, heroName),
         };
-  const lines = selectCheers(cheers, status, {
-    seed: cheerSeed(session, lastSaved, todayLogs),
-    totalSeconds,
-  });
+  // さぼった日は拗ね顔、3日以上続いた日は笑顔。勉強を始めたら、いつもの絵とセリフに戻す。
+  const mood = status === "idle" && daily.data !== null ? homeMood(daily.data) : null;
+  const lines =
+    mood === null
+      ? selectCheers(cheers, status, {
+          seed: cheerSeed(session, lastSaved, todayLogs),
+          totalSeconds,
+        })
+      : [selectHomeMoodLine(theme.character.homeMoods, mood, moodSeed)];
 
   // 仲良くなるほど、話しかけたときのセリフも増える。
   const storyCount =
@@ -221,6 +229,7 @@ export function StudyScreen() {
           theme={theme}
           mood={studyMood(status)}
           lines={lines}
+          expression={mood === null ? null : mood.kind === "sulky" ? "sad" : "happy"}
           talkLines={talkLines}
           burstLines={burstLines}
         />

@@ -109,6 +109,23 @@ describe.each(WORLD_IDS)("世界線 %s", (id) => {
     }
   });
 
+  it("ホームの立ち絵のセリフ（拗ねる・褒める）が3つ以上あり、あいさつと重ならず、長すぎない", () => {
+    const { sulky, praise } = theme.character.homeMoods;
+    const { missed, returned, milestone } = theme.character.greeting;
+    for (const lines of [sulky, praise]) {
+      expect(lines.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(lines).size).toBe(lines.length);
+      for (const line of lines) {
+        expect([...missed, ...returned, ...milestone]).not.toContain(line);
+        const filled = fillDays(line, 999);
+        expect(filled).not.toContain("{");
+        expect([...filled].length).toBeLessThanOrEqual(40);
+      }
+    }
+    // 拗ねるセリフには、日数を入れない（さぼった日数は数えない）。
+    for (const line of sulky) expect(line).not.toContain("{days}");
+  });
+
   it("その日初めて開いたときのセリフが揃っていて、長すぎない", () => {
     const { missed, returned, milestone } = theme.character.greeting;
     expect(missed.length).toBeGreaterThanOrEqual(3);

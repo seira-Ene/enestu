@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  homeMood,
   formatDayLabel,
   canClaim,
   dailyDay,
@@ -173,5 +174,38 @@ describe("parseDailyClaimRequest", () => {
     [{ kind: "login", world: "mars" }, "世界線が正しくありません。"],
   ])("正しくない内容は断る（%j）", (body, error) => {
     expect(parseDailyClaimRequest(body)).toEqual({ ok: false, error });
+  });
+});
+
+describe("homeMood", () => {
+  const base: DailyStatus = {
+    day: "2026-11-29",
+    claimed: [],
+    studySeconds: 0,
+    answers: 0,
+    explanations: 0,
+    streak: 0,
+    lastVisit: null,
+  };
+
+  it("3日以上空いた日は、受け取るまで拗ねる", () => {
+    expect(homeMood({ ...base, lastVisit: "2026-11-26" })).toEqual({ kind: "sulky" });
+    expect(homeMood({ ...base, lastVisit: "2026-11-20" })).toEqual({ kind: "sulky" });
+    expect(homeMood({ ...base, lastVisit: "2026-11-27" })).toBeNull();
+    expect(homeMood({ ...base, lastVisit: "2026-11-26", claimed: ["login"], streak: 1 })).toBeNull();
+  });
+
+  it("今日を含めて3日以上続いた日は、その日ずっと褒める", () => {
+    // 受け取る前は、昨日までの2日に今日を足して3日。
+    expect(homeMood({ ...base, lastVisit: "2026-11-28", streak: 2 })).toEqual({ kind: "praise", days: 3 });
+    expect(homeMood({ ...base, lastVisit: "2026-11-28", streak: 1 })).toBeNull();
+    // 受け取った後は、DBの日数が今日の分も含む。
+    expect(homeMood({ ...base, lastVisit: "2026-11-28", claimed: ["login"], streak: 3 })).toEqual({ kind: "praise", days: 3 });
+    expect(homeMood({ ...base, lastVisit: "2026-11-28", claimed: ["login"], streak: 2 })).toBeNull();
+    expect(homeMood({ ...base, claimed: ["login", "study"], streak: 10 })).toEqual({ kind: "praise", days: 10 });
+  });
+
+  it("初めての日は、どちらでもない", () => {
+    expect(homeMood(base)).toBeNull();
   });
 });
