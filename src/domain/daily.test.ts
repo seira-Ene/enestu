@@ -4,6 +4,7 @@ import {
   formatDayLabel,
   canClaim,
   dailyDay,
+  dailyDayStart,
   daysBetween,
   fillDays,
   greetingFor,
@@ -37,6 +38,17 @@ describe("dailyDay", () => {
     ["2027-01-01T04:00:00+09:00", "2027-01-01"],
   ])("%s は %s", (at, day) => {
     expect(dailyDay(new Date(at))).toBe(day);
+  });
+});
+
+describe("dailyDayStart", () => {
+  it.each([
+    ["2026-11-28T03:59:59+09:00", "2026-11-27T04:00:00+09:00"],
+    ["2026-11-28T04:00:00+09:00", "2026-11-28T04:00:00+09:00"],
+    ["2026-11-28T23:59:59+09:00", "2026-11-28T04:00:00+09:00"],
+    ["2027-01-01T00:30:00+09:00", "2026-12-31T04:00:00+09:00"],
+  ])("%s の日は %s から", (at, start) => {
+    expect(dailyDayStart(new Date(at)).getTime()).toBe(Date.parse(start));
   });
 });
 
@@ -166,6 +178,46 @@ describe("parseDailyClaimRequest", () => {
       ok: true,
       value: { kind: "login", world: "cafe" },
     });
+  });
+
+  it("クエストは、種類と科目も受け付ける。ほかの種類では、クエストを無視する", () => {
+    expect(
+      parseDailyClaimRequest({
+        kind: "quest",
+        world: "live",
+        quest: { kind: "neglected", subject: " 英語 ", extra: 1 },
+      }),
+    ).toEqual({
+      ok: true,
+      value: { kind: "quest", world: "live", quest: { kind: "neglected", subject: "英語" } },
+    });
+    expect(
+      parseDailyClaimRequest({ kind: "study", world: "cafe", quest: { kind: "weak" } }),
+    ).toEqual({ ok: true, value: { kind: "study", world: "cafe" } });
+  });
+
+  it.each([
+    [{ kind: "quest", world: "cafe" }, "クエストの内容が正しくありません。"],
+    [{ kind: "quest", world: "cafe", quest: null }, "クエストの内容が正しくありません。"],
+    [
+      { kind: "quest", world: "cafe", quest: { kind: "starter", subject: "数学" } },
+      "クエストの内容が正しくありません。",
+    ],
+    [
+      { kind: "quest", world: "mars", quest: { kind: "weak", subject: "数学" } },
+      "世界線が正しくありません。",
+    ],
+  ])("正しくないクエストは断る（%j）", (body, error) => {
+    expect(parseDailyClaimRequest(body)).toEqual({ ok: false, error });
+  });
+
+  it("クエストの科目が空なら断る", () => {
+    const result = parseDailyClaimRequest({
+      kind: "quest",
+      world: "cafe",
+      quest: { kind: "weak", subject: "  " },
+    });
+    expect(result.ok).toBe(false);
   });
 
   it.each([

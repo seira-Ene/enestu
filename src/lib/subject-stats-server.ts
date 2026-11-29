@@ -1,5 +1,5 @@
 import "server-only";
-import { jstDayRange } from "@/domain/study-time";
+import { dailyDayStart } from "@/domain/daily";
 import {
   attachToday,
   statsSince,
@@ -19,7 +19,8 @@ export async function readSubjectStats(
 ): Promise<SubjectStats[]> {
   const [recent, today] = await Promise.all([
     countSince(owner, statsSince(now)),
-    countSince(owner, jstDayRange(now).start),
+    // 「今日」は、ミッションと同じ朝4時から。
+    countSince(owner, dailyDayStart(now)),
   ]);
   if (recent.error) throw recent.error;
   if (today.error) throw today.error;

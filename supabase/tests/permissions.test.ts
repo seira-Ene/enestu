@@ -126,6 +126,9 @@ const FUNCTION_ROLES: Readonly<Record<string, readonly Role[]>> = {
   daily_status_of: [],
   daily_material: [],
   daily_claim_for: [],
+  my_daily_quest_claim: ["authenticated"],
+  daily_quest_claim: ["service_role"],
+  daily_quest_claim_for: [],
   notify_notes_changed: [],
 };
 
@@ -134,11 +137,13 @@ const SECURITY_DEFINER: readonly string[] = [
   "claim_device_records",
   // 毎日の報酬も、受け取りの記録を本人に書き換えさせないため。
   "daily_claim",
+  "daily_quest_claim",
   "daily_status",
   // ガチャは、券と記録を本人に書き換えさせないため。持ち主は引数で選ばせない。
   "gacha_pull",
   "gacha_status",
   "my_daily_claim",
+  "my_daily_quest_claim",
   "my_daily_status",
   "my_gacha_pull",
   "my_gacha_status",

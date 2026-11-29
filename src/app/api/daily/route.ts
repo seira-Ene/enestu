@@ -1,4 +1,8 @@
-import { isDailyKind, parseDailyClaimRequest } from "@/domain/daily";
+import {
+  isDailyKind,
+  parseDailyClaimRequest,
+  type DailyClaimRequest,
+} from "@/domain/daily";
 import {
   alreadyClaimed,
   badRequest,
@@ -36,7 +40,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 }
 
-/** ログインボーナスかミッションの報酬を受け取る。条件と報酬はDBの関数が決める。 */
+/** ログインボーナス・ミッション・クエストの報酬を受け取る。条件と報酬はDBの関数が決める。 */
 export async function POST(request: Request): Promise<Response> {
   const owner = await resolveOwner(request);
   if (!owner.ok) return owner.response;
@@ -46,18 +50,8 @@ export async function POST(request: Request): Promise<Response> {
 
   const action = "受け取り";
   try {
-    const { kind, world } = input.value;
-    const { data, error } =
-      owner.value.kind === "user"
-        ? await owner.value.db.rpc("my_daily_claim", {
-            p_kind: kind,
-            p_world_id: world,
-          })
-        : await owner.value.db.rpc("daily_claim", {
-            p_device_id: owner.value.id,
-            p_kind: kind,
-            p_world_id: world,
-          });
+    const { kind } = input.value;
+    const { data, error } = await claim(owner.value, input.value);
     if (error?.message === "already_claimed") return alreadyClaimed();
     if (error?.message === "not_achieved") return notAchieved();
     if (error) return serverError(action, error);
@@ -74,6 +68,32 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     return serverError(action, error);
   }
+}
+
+function claim(owner: Owner, input: DailyClaimRequest) {
+  const { world } = input;
+  if (input.kind === "quest") {
+    const { kind, subject } = input.quest;
+    return owner.kind === "user"
+      ? owner.db.rpc("my_daily_quest_claim", {
+          p_quest_kind: kind,
+          p_subject: subject,
+          p_world_id: world,
+        })
+      : owner.db.rpc("daily_quest_claim", {
+          p_device_id: owner.id,
+          p_quest_kind: kind,
+          p_subject: subject,
+          p_world_id: world,
+        });
+  }
+  return owner.kind === "user"
+    ? owner.db.rpc("my_daily_claim", { p_kind: input.kind, p_world_id: world })
+    : owner.db.rpc("daily_claim", {
+        p_device_id: owner.id,
+        p_kind: input.kind,
+        p_world_id: world,
+      });
 }
 
 function readStatus(owner: Owner) {

@@ -333,6 +333,19 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: DailyStatusRow[];
       };
+      daily_quest_claim: {
+        Args: {
+          p_device_id: string;
+          p_quest_kind: string;
+          p_subject: string;
+          p_world_id: string;
+        };
+        Returns: DailyClaimRow[];
+      };
+      my_daily_quest_claim: {
+        Args: { p_quest_kind: string; p_subject: string; p_world_id: string };
+        Returns: DailyClaimRow[];
+      };
       gacha_collection: {
         Args: { p_device_id: string };
         Returns: { item_id: string; copies: number }[];

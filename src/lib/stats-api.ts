@@ -1,6 +1,6 @@
 import type { AiQuestNote } from "@/domain/ai-quest";
+import { dailyDay } from "@/domain/daily";
 import { MISTAKE_REASONS } from "@/domain/quiz";
-import { jstDateKey } from "@/domain/study-time";
 import type { SubjectStats } from "@/domain/subject-stats";
 import { resolveQuest, type Quest } from "@/domain/weakness";
 import { getList, type ApiResult } from "./api-client";
@@ -18,7 +18,8 @@ export async function fetchStats(): Promise<ApiResult<StatsWithQuest>> {
   const result = await getList("/api/subject-stats", "stats", isSubjectStats);
   if (!result.ok) return result;
   const stats = result.value;
-  const today = jstDateKey(new Date());
+  // 日付は、ミッションと同じ朝4時で切り替える。
+  const today = dailyDay(new Date());
   const saved = loadSavedQuest();
   const quest = resolveQuest(saved, today, stats);
   // 今日採用したAIの提案が、そのまま今日のクエストなら、説明も出す。

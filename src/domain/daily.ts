@@ -1,6 +1,6 @@
 import { isWorldId, type WorldId } from "@/themes/types";
 import type { RarityId } from "./gacha";
-import { fail, type ParseResult } from "./validation";
+import { fail, parseSubject, type ParseResult } from "./validation";
 
 /**
  * ログインボーナスとデイリーミッション。
@@ -17,6 +17,8 @@ export const DAILY_KINDS = [
   "answers",
   "explain",
   "all_clear",
+  // 今日のクエストの達成。
+  "quest",
 ] as const;
 export type DailyKind = (typeof DAILY_KINDS)[number];
 
@@ -32,7 +34,7 @@ export const LOGIN_REWARD: DailyReward = { tickets: 1, material: null };
 export const STREAK_BONUS_EVERY = 7;
 export const STREAK_BONUS_REWARD: DailyReward = { tickets: 3, material: "r" };
 
-export type MissionKind = Exclude<DailyKind, "login" | "all_clear">;
+export type MissionKind = Exclude<DailyKind, "login" | "all_clear" | "quest">;
 
 export const MISSIONS: readonly {
   readonly kind: MissionKind;
@@ -63,6 +65,15 @@ export const MISSIONS: readonly {
 /** 3つのミッションを、すべて受け取ったときの報酬。 */
 export const ALL_CLEAR_REWARD: DailyReward = { tickets: 1, material: null };
 
+/** 今日のクエストを達成したときの報酬。ミッションとは別に、1日1回。 */
+export const QUEST_REWARD: DailyReward = { tickets: 0, material: "r" };
+
+/** 報酬がもらえるクエスト。目標のある、苦手（weak）と学習不足（neglected）だけ。 */
+export type RewardQuest = {
+  readonly kind: "weak" | "neglected";
+  readonly subject: string;
+};
+
 /** 前回の訪問からこの日数以上空いたら、キャラクターがさびしがる。 */
 export const MISSED_DAYS = 3;
 /** この連続日数の日に、キャラクターが特別に喜ぶ。 */
@@ -87,6 +98,14 @@ export function dailyDay(at: Date): string {
     at.getTime() + (JST_OFFSET_HOURS - DAY_START_HOUR) * 60 * 60 * 1000,
   );
   return shifted.toISOString().slice(0, 10);
+}
+
+/** その時刻が属する日の始まり（日本時間の朝4時）。 */
+export function dailyDayStart(at: Date): Date {
+  const startMs =
+    Date.parse(`${dailyDay(at)}T00:00:00Z`) -
+    (JST_OFFSET_HOURS - DAY_START_HOUR) * 60 * 60 * 1000;
+  return new Date(startMs);
 }
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
@@ -170,7 +189,10 @@ export function missionProgress(
 }
 
 /** いま受け取れるか。 */
-export function canClaim(status: DailyStatus, kind: DailyKind): boolean {
+export function canClaim(
+  status: DailyStatus,
+  kind: Exclude<DailyKind, "quest">,
+): boolean {
   if (status.claimed.includes(kind)) return false;
   if (kind === "login") return true;
   if (kind === "all_clear") {
@@ -197,15 +219,33 @@ export type DailyClaim = {
   readonly streak: number;
 };
 
+/** 受け取りの依頼。クエストのときは、達成したクエストも送る。 */
+export type DailyClaimRequest =
+  | { readonly kind: Exclude<DailyKind, "quest">; readonly world: WorldId }
+  | { readonly kind: "quest"; readonly world: WorldId; readonly quest: RewardQuest };
+
 /** 受け取る種類と、素材を選ぶ世界線。 */
-export function parseDailyClaimRequest(
-  body: unknown,
-): ParseResult<{ readonly kind: DailyKind; readonly world: WorldId }> {
+export function parseDailyClaimRequest(body: unknown): ParseResult<DailyClaimRequest> {
   if (typeof body !== "object" || body === null) {
     return fail("送信内容の形式が正しくありません。");
   }
-  const { kind, world }: Partial<Record<"kind" | "world", unknown>> = body;
+  const { kind, world, quest }: Partial<Record<"kind" | "world" | "quest", unknown>> =
+    body;
   if (!isDailyKind(kind)) return fail("受け取る種類が正しくありません。");
   if (!isWorldId(world)) return fail("世界線が正しくありません。");
-  return { ok: true, value: { kind, world } };
+  if (kind !== "quest") return { ok: true, value: { kind, world } };
+
+  if (typeof quest !== "object" || quest === null) {
+    return fail("クエストの内容が正しくありません。");
+  }
+  const fields: Partial<Record<keyof RewardQuest, unknown>> = quest;
+  if (fields.kind !== "weak" && fields.kind !== "neglected") {
+    return fail("クエストの内容が正しくありません。");
+  }
+  const subject = parseSubject(fields.subject);
+  if (!subject.ok) return subject;
+  return {
+    ok: true,
+    value: { kind, world, quest: { kind: fields.kind, subject: subject.value } },
+  };
 }

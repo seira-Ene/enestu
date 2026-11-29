@@ -70,9 +70,13 @@ export async function readAiKeyRow(
     : [];
 }
 
-/** ミッションを試すため、その端末に今日の解答を count 件足す。 */
-export async function addAnswers(device: string, count: number): Promise<void> {
-  await control(`add-answers?device=${device}&count=${count}`);
+/** ミッションを試すため、その端末に今日の「数学」の解答を count 件足す。 */
+export async function addAnswers(
+  device: string,
+  count: number,
+  isCorrect = true,
+): Promise<void> {
+  await control(`add-answers?device=${device}&count=${count}&correct=${isCorrect}`);
 }
 
 /** 連続日数を試すため、その端末が daysAgo 日前に訪れたことにする。 */

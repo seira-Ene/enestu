@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { selectQuestLine } from "@/domain/cheer";
+import type { DailyStatus } from "@/domain/daily";
 import { formatDuration } from "@/domain/study-time";
 import {
   accuracy,
@@ -14,18 +15,23 @@ import {
 } from "@/domain/weakness";
 import type { StatsWithQuest } from "@/lib/stats-api";
 import type { Remote } from "@/lib/use-remote";
-import type { ThemeQuest } from "@/themes/types";
+import type { ThemeQuest, WorldId } from "@/themes/types";
 import { AiQuestAdvisor } from "./AiQuestAdvisor";
 import { HEADING, PANEL, PRIMARY_BUTTON } from "./form-styles";
 import { MISTAKE_LABELS } from "./MistakeReasonPicker";
 import { LoadingBlock } from "./LoadingBlock";
+import { QuestReward } from "./QuestReward";
 
 type Props = {
   theme: ThemeQuest;
   remote: Remote<StatsWithQuest>;
+  /** 報酬を受け取ったかどうか。 */
+  daily: Remote<DailyStatus>;
+  /** 素材を選ぶ世界線。 */
+  world: WorldId;
 };
 
-export function DailyQuest({ theme, remote }: Props) {
+export function DailyQuest({ theme, remote, daily, world }: Props) {
   const { data, error, reload } = remote;
   return (
     <section aria-label={theme.title} className={PANEL}>
@@ -43,13 +49,25 @@ export function DailyQuest({ theme, remote }: Props) {
         </div>
       )}
       {data === null && error === null && <LoadingBlock />}
-      {data !== null && <QuestBody theme={theme} data={data} />}
+      {data !== null && (
+        <QuestBody theme={theme} data={data} daily={daily} world={world} />
+      )}
       {data !== null && <AiQuestAdvisor onAdopted={reload} />}
     </section>
   );
 }
 
-function QuestBody({ theme, data }: { theme: ThemeQuest; data: StatsWithQuest }) {
+function QuestBody({
+  theme,
+  data,
+  daily,
+  world,
+}: {
+  theme: ThemeQuest;
+  data: StatsWithQuest;
+  daily: Remote<DailyStatus>;
+  world: WorldId;
+}) {
   const { quest, stats, aiNote } = data;
   const progress = questProgress(quest, stats);
   const isAchieved = progress?.isAchieved ?? false;
@@ -92,6 +110,14 @@ function QuestBody({ theme, data }: { theme: ThemeQuest; data: StatsWithQuest })
         <Link href={link.href} className={PRIMARY_BUTTON}>
           {theme.start}（{link.label}）
         </Link>
+      )}
+      {(quest.kind === "weak" || quest.kind === "neglected") && (
+        <QuestReward
+          quest={{ kind: quest.kind, subject: quest.subject }}
+          isAchieved={isAchieved}
+          daily={daily}
+          world={world}
+        />
       )}
     </>
   );

@@ -5,10 +5,12 @@ import {
   dailyDay,
   LOGIN_REWARD,
   MISSIONS,
+  QUEST_REWARD,
   STREAK_BONUS_EVERY,
   STREAK_BONUS_REWARD,
   type MissionKind,
 } from "@/domain/daily";
+import { QUEST_ANSWERS, QUEST_STUDY_SECONDS } from "@/domain/weakness";
 import { TestDb, type Actor, type Row } from "./test-db";
 
 /** ログインボーナスとミッションが、決めた条件と報酬で、1日1回だけ受け取れること。 */
@@ -303,5 +305,102 @@ describe("持ち主", () => {
         device,
       ]),
     ).toEqual([{ n: 1 }]);
+  });
+});
+
+describe("今日のクエスト", () => {
+  const questClaim = (kind: string, subject: string, world = "cafe", id: string = device) =>
+    attempt("service_role", "select * from daily_quest_claim($1, $2, $3, $4)", [
+      id,
+      kind,
+      subject,
+      world,
+    ]);
+
+  it("苦手の科目を今日5問解くと、レアの素材が1日1回もらえる", async () => {
+    await answers(QUEST_ANSWERS - 1);
+    expect((await questClaim("weak", "数学")).error).toBe("not_achieved");
+    await answers(1);
+    // ほかの科目では受け取れない。
+    expect((await questClaim("weak", "英語")).error).toBe("not_achieved");
+    const { rows } = await questClaim("weak", "数学", "otome");
+    expect(rows).toEqual([
+      { kind: "quest", tickets: QUEST_REWARD.tickets, item_id: expect.any(String), streak: 0 },
+    ]);
+    expect(String(rows[0]?.item_id)).toMatch(
+      new RegExp(`^otome-${QUEST_REWARD.material}\\d$`),
+    );
+    expect((await questClaim("weak", "数学")).error).toBe("already_claimed");
+    expect(await deviceStatus()).toMatchObject({ claimed: ["quest"] });
+    expect(
+      await db.as("service_role", "select sum(copies)::int as n from gacha_collection($1)", [
+        device,
+      ]),
+    ).toEqual([{ n: 1 }]);
+    // 券は増えない。
+    expect(await earned()).toBe(0);
+  });
+
+  it("隠したカードの解答は数えない", async () => {
+    await answers(QUEST_ANSWERS);
+    await db.asOwner("update quiz_cards set archived_at = now() where device_id = $1", [
+      device,
+    ]);
+    expect((await questClaim("weak", "数学")).error).toBe("not_achieved");
+  });
+
+  it("学習不足の科目は、今日保存した15分で受け取れる", async () => {
+    await study(60 * 60, "1 day");
+    await study(QUEST_STUDY_SECONDS - 1);
+    expect((await questClaim("neglected", "数学")).error).toBe("not_achieved");
+    await study(1);
+    expect((await questClaim("neglected", "英語")).error).toBe("not_achieved");
+    // 学習の記録では、苦手のクエストにはならない。
+    expect((await questClaim("weak", "数学")).error).toBe("not_achieved");
+    const { rows } = await questClaim("neglected", "数学");
+    expect(rows[0]).toMatchObject({ kind: "quest", tickets: 0 });
+  });
+
+  it("目標のないクエストや、知らない世界線は断る", async () => {
+    for (const kind of ["starter", "clear", "cheat"]) {
+      expect((await questClaim(kind, "数学")).error).toBe("invalid_kind");
+    }
+    expect((await questClaim("weak", "数学", "mars")).error).toBe("invalid_world");
+    // ミッションの入口からは、クエストを受け取れない。
+    expect((await claim("quest")).error).toBe("invalid_kind");
+  });
+
+  it("ほかの持ち主の記録は数えない", async () => {
+    await answers(QUEST_ANSWERS);
+    expect((await questClaim("weak", "数学", "cafe", randomUUID())).error).toBe(
+      "not_achieved",
+    );
+    const { error } = await attempt(
+      { user: alice },
+      "select * from my_daily_quest_claim($1, $2, $3)",
+      ["weak", "数学", "cafe"],
+    );
+    expect(error).toBe("not_achieved");
+  });
+
+  it("ログインした人は、本人の記録で受け取れ、全部達成ボーナスには数えない", async () => {
+    const card = randomUUID();
+    await db.asOwner(
+      `insert into quiz_cards (id, user_id, subject, question, answer)
+       values ($1, $2, '英語', 'q', 'a')`,
+      [card, alice],
+    );
+    await db.asOwner(
+      `insert into answer_logs (id, user_id, card_id, user_answer, is_correct, answered_at)
+       select gen_random_uuid(), $1, $2, 'a', true, now() from generate_series(1, $3::int)`,
+      [alice, card, QUEST_ANSWERS],
+    );
+    const { rows } = await attempt(
+      { user: alice },
+      "select * from my_daily_quest_claim($1, $2, $3)",
+      ["weak", "英語", "live"],
+    );
+    expect(rows[0]).toMatchObject({ kind: "quest" });
+    expect((await userClaim(alice, "all_clear")).error).toBe("not_achieved");
   });
 });
