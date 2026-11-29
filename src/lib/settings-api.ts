@@ -1,4 +1,5 @@
 import type { Settings } from "@/domain/settings-input";
+import { parseTitleId } from "@/domain/titles";
 import { isWorldId, type WorldId } from "@/themes/types";
 import { getField, postJson, type ApiResult } from "./api-client";
 
@@ -17,11 +18,18 @@ export function saveHeroName(heroName: string): Promise<ApiResult<null>> {
   return postJson(ENDPOINT, { heroName });
 }
 
+/** null なら、いちばん新しいレベルの称号を自動で出す。 */
+export function saveTitle(titleId: string | null): Promise<ApiResult<null>> {
+  return postJson(ENDPOINT, { titleId });
+}
+
 function isSettings(value: unknown): value is Settings {
   if (typeof value !== "object" || value === null) return false;
-  const { worldId, heroName }: Partial<Record<keyof Settings, unknown>> = value;
+  const { worldId, heroName, titleId }: Partial<Record<keyof Settings, unknown>> =
+    value;
   return (
     (worldId === null || isWorldId(worldId)) &&
-    (heroName === null || typeof heroName === "string")
+    (heroName === null || typeof heroName === "string") &&
+    (titleId === null || (typeof titleId === "string" && parseTitleId(titleId) !== null))
   );
 }

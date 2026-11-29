@@ -114,6 +114,7 @@ export type Database = {
           user_id: string | null;
           world_id: string | null;
           hero_name: string | null;
+          title_id: string | null;
           updated_at: string;
         };
         Insert: {
@@ -122,6 +123,7 @@ export type Database = {
           user_id?: string | null;
           world_id?: string | null;
           hero_name?: string | null;
+          title_id?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -130,6 +132,7 @@ export type Database = {
           user_id?: string | null;
           world_id?: string | null;
           hero_name?: string | null;
+          title_id?: string | null;
           updated_at?: string;
         };
         Relationships: [];

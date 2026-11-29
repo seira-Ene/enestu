@@ -245,6 +245,19 @@ class Backend {
         });
         return {};
       }
+      case "/control/add-prize": {
+        // 称号を試すため、その端末がその景品を引いたことにする。
+        const device = url.searchParams.get("device") ?? "";
+        const item = url.searchParams.get("item") ?? "";
+        await this.exclusive(() =>
+          this.db.asOwner(
+            `insert into gacha_pulls (device_id, batch_id, seq, item_id)
+             values ($1, gen_random_uuid(), 1, $2)`,
+            [device, item],
+          ),
+        );
+        return {};
+      }
       case "/control/past-pulls": {
         // 天井を試すため、ウルトラレア未満を過去に count 回引いたことにする。
         const device = url.searchParams.get("device") ?? "";

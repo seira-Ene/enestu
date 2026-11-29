@@ -73,7 +73,7 @@ const COLUMN_UPDATES: Readonly<
     service_role: ["answer", "archived_at", "question", "subject"],
   },
   user_settings: {
-    authenticated: ["hero_name", "updated_at", "user_id", "world_id"],
+    authenticated: ["hero_name", "title_id", "updated_at", "user_id", "world_id"],
   },
   notes: { authenticated: ["image_uploaded_at"] },
   ai_keys: { authenticated: ["ciphertext", "last4", "provider", "updated_at"] },
