@@ -14,6 +14,8 @@ import {
   MISSED_DAYS,
   missionProgress,
   parseDailyClaimRequest,
+  PRAISE_STREAK,
+  SULKY_GAP_DAYS,
   STREAK_BONUS_REWARD,
   type DailyStatus,
 } from "./daily";
@@ -240,20 +242,26 @@ describe("homeMood", () => {
     lastVisit: null,
   };
 
-  it("3日以上空いた日は、受け取るまで拗ねる", () => {
-    expect(homeMood({ ...base, lastVisit: "2026-11-26" })).toEqual({ kind: "sulky" });
+  it("1日休んだ（2日以上空いた）日は、受け取ったあとも、その日ずっと拗ねる", () => {
+    expect(SULKY_GAP_DAYS).toBe(2);
+    expect(homeMood({ ...base, lastVisit: "2026-11-27" })).toEqual({ kind: "sulky" });
     expect(homeMood({ ...base, lastVisit: "2026-11-20" })).toEqual({ kind: "sulky" });
-    expect(homeMood({ ...base, lastVisit: "2026-11-27" })).toBeNull();
-    expect(homeMood({ ...base, lastVisit: "2026-11-26", claimed: ["login"], streak: 1 })).toBeNull();
+    expect(homeMood({ ...base, lastVisit: "2026-11-27", claimed: ["login"], streak: 1 })).toEqual({
+      kind: "sulky",
+    });
+    // 昨日も来ていれば、拗ねない。
+    expect(homeMood({ ...base, lastVisit: "2026-11-28" })).toBeNull();
   });
 
-  it("今日を含めて3日以上続いた日は、その日ずっと褒める", () => {
-    // 受け取る前は、昨日までの2日に今日を足して3日。
-    expect(homeMood({ ...base, lastVisit: "2026-11-28", streak: 2 })).toEqual({ kind: "praise", days: 3 });
-    expect(homeMood({ ...base, lastVisit: "2026-11-28", streak: 1 })).toBeNull();
+  it("今日を含めて2日以上続いた日は、その日ずっと褒める", () => {
+    expect(PRAISE_STREAK).toBe(2);
+    // 受け取る前は、昨日までの1日に今日を足して2日。
+    expect(homeMood({ ...base, lastVisit: "2026-11-28", streak: 1 })).toEqual({ kind: "praise", days: 2 });
+    // 昨日の分が途切れていれば（streak 0）、今日だけで1日。
+    expect(homeMood({ ...base, streak: 0 })).toBeNull();
     // 受け取った後は、DBの日数が今日の分も含む。
-    expect(homeMood({ ...base, lastVisit: "2026-11-28", claimed: ["login"], streak: 3 })).toEqual({ kind: "praise", days: 3 });
-    expect(homeMood({ ...base, lastVisit: "2026-11-28", claimed: ["login"], streak: 2 })).toBeNull();
+    expect(homeMood({ ...base, lastVisit: "2026-11-28", claimed: ["login"], streak: 2 })).toEqual({ kind: "praise", days: 2 });
+    expect(homeMood({ ...base, claimed: ["login"], streak: 1 })).toBeNull();
     expect(homeMood({ ...base, claimed: ["login", "study"], streak: 10 })).toEqual({ kind: "praise", days: 10 });
   });
 

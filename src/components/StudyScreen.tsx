@@ -192,7 +192,7 @@ export function StudyScreen() {
           ...theme.cheers,
           welcome: fillHeroName(theme.cheers.namedWelcome, heroName),
         };
-  // さぼった日は拗ね顔、3日以上続いた日は笑顔。勉強を始めたら、いつもの絵とセリフに戻す。
+  // 1日休んだ日は拗ね顔、2日以上続いた日は笑顔。勉強を始めたら、いつもの絵とセリフに戻す。
   const mood = status === "idle" && daily.data !== null ? homeMood(daily.data) : null;
   const lines =
     mood === null

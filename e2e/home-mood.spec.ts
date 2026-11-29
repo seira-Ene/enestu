@@ -18,51 +18,49 @@ async function openAfterVisits(page: Page, daysAgo: readonly number[]): Promise<
   await openFirstTime(page);
 }
 
-test("3日以上空いた日は、ボーナスを受け取るまで拗ねた絵と拗ねたセリフ", async ({ page }) => {
-  await openAfterVisits(page, [4]);
+test("1日休んだ日は、拗ねた絵と拗ねたセリフ。ボーナスを受け取ったあとも、その日はそのまま", async ({
+  page,
+}) => {
+  // 2日前に来て、昨日は休んだ。
+  await openAfterVisits(page, [2]);
   await expect(art(page)).toHaveAttribute("data-expression", "sad");
   await expect(artImage(page)).toHaveAttribute("src", /cafe-sad/);
   expect(sulky).toContain(await speech(page).innerText());
 
   await greeting(page).getByRole("button", { name: "受け取る" }).click();
-  await expect(hero(page).locator("[data-expression]")).toHaveCount(0);
-  await expect(artImage(page)).toHaveAttribute("src", /cafe-scene/);
-  expect(sulky).not.toContain(await speech(page).innerText());
+  await expect(greeting(page).getByRole("status")).toBeVisible();
+  await expect(art(page)).toHaveAttribute("data-expression", "sad");
+  expect(sulky).toContain(await speech(page).innerText());
 });
 
-test("2日空いただけなら、拗ねない", async ({ page }) => {
-  await openAfterVisits(page, [2]);
-  await expect(greeting(page)).toBeVisible();
-  await expect(artImage(page)).toHaveAttribute("src", /cafe-scene/);
-  await expect(hero(page).locator("[data-expression]")).toHaveCount(0);
-});
-
-test("今日で3日連続なら、笑顔の絵と、日数入りで褒めるセリフ。受け取った後もその日はそのまま", async ({
+test("昨日も来ていれば、今日で2日連続なので、笑顔の絵と日数入りで褒めるセリフ。受け取った後もそのまま", async ({
   page,
 }) => {
-  await openAfterVisits(page, [1, 2]);
+  await openAfterVisits(page, [1]);
   await expect(art(page)).toHaveAttribute("data-expression", "happy");
   await expect(artImage(page)).toHaveAttribute("src", /cafe-happy/);
-  const lines = praise.map((line) => fillDays(line, 3));
+  const lines = praise.map((line) => fillDays(line, 2));
   expect(lines).toContain(await speech(page).innerText());
 
   await greeting(page).getByRole("button", { name: "受け取る" }).click();
   await expect(greeting(page).getByRole("status")).toBeVisible();
   await expect(art(page)).toHaveAttribute("data-expression", "happy");
+  expect(lines).toContain(await speech(page).innerText());
 });
 
-test("今日で2日連続なら、いつもの絵", async ({ page }) => {
-  await openAfterVisits(page, [1]);
+test("初めて来た日は、いつもの絵", async ({ page }) => {
+  await openAfterVisits(page, []);
   await expect(greeting(page)).toBeVisible();
   await expect(artImage(page)).toHaveAttribute("src", /cafe-scene/);
+  await expect(hero(page).locator("[data-expression]")).toHaveCount(0);
 });
 
 test("勉強を始めたら、いつもの絵とセリフに戻す", async ({ page }) => {
-  await openAfterVisits(page, [1, 2]);
+  await openAfterVisits(page, [1]);
   await expect(art(page)).toHaveAttribute("data-expression", "happy");
   await startStudy(page, "数学");
   await expect(hero(page).locator("[data-expression]")).toHaveCount(0);
   await expect(artImage(page)).toHaveAttribute("src", /cafe-scene/);
-  const praised = praise.map((line) => fillDays(line, 3));
+  const praised = praise.map((line) => fillDays(line, 2));
   expect(praised).not.toContain(await speech(page).innerText());
 });

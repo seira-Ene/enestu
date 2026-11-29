@@ -151,24 +151,27 @@ export function greetingFor(status: DailyStatus): Greeting {
     : null;
 }
 
+/** 前回の訪問からこの日数以上空いたら（1日休んだら）、ホームの立ち絵が拗ねる。 */
+export const SULKY_GAP_DAYS = 2;
 /** この日数以上続けて来たら、ホームの立ち絵が笑顔で褒める。 */
-export const PRAISE_STREAK = 3;
+export const PRAISE_STREAK = 2;
 
-/** ホームの立ち絵の表情。さぼった日は拗ね顔、3日以上続いた日は笑顔。 */
+/** ホームの立ち絵の表情。さぼった日は拗ね顔、続けて来た日は笑顔。 */
 export type HomeMood =
   | { readonly kind: "sulky" }
   | { readonly kind: "praise"; readonly days: number }
   | null;
 
 /**
- * 前回の訪問から MISSED_DAYS 日以上空いていて、まだボーナスを受け取っていなければ、拗ねる。
+ * 前回の訪問から SULKY_GAP_DAYS 日以上空いていれば、拗ねる（ボーナスを受け取ったあとも、その日ずっと）。
  * そうでなく、今日を含めて PRAISE_STREAK 日以上続いていれば、褒める（その日ずっと）。
+ * 前回の訪問（lastVisit）は今日より前の日なので、受け取っても変わらない。
  */
 export function homeMood(status: DailyStatus): HomeMood {
-  const isClaimed = status.claimed.includes("login");
-  if (!isClaimed && status.lastVisit !== null) {
-    if (daysBetween(status.lastVisit, status.day) >= MISSED_DAYS) return { kind: "sulky" };
+  if (status.lastVisit !== null) {
+    if (daysBetween(status.lastVisit, status.day) >= SULKY_GAP_DAYS) return { kind: "sulky" };
   }
+  const isClaimed = status.claimed.includes("login");
   // まだ受け取っていなければ、DBの日数は昨日までの分なので、今日の分を足す。
   const streakToday = isClaimed ? status.streak : status.streak + 1;
   return streakToday >= PRAISE_STREAK ? { kind: "praise", days: streakToday } : null;
