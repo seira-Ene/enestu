@@ -41,11 +41,13 @@ import { StudyTimer, type TimerPhase } from "./StudyTimer";
 import { useWorld } from "./WorldProvider";
 import { useCelebration } from "./Celebration";
 import { TodaySummary } from "./TodaySummary";
+import { displayTitle } from "./title-text";
 import { useSound } from "./SoundProvider";
 
 export function StudyScreen() {
   const { theme } = useWorld();
-  const heroName = useSettings().data?.heroName ?? null;
+  const settings = useSettings().data;
+  const heroName = settings?.heroName ?? null;
   const session = useActiveSession();
   const now = useNow();
   const stats = useRemote(fetchStats);
@@ -213,13 +215,18 @@ export function StudyScreen() {
     ...theme.progress.stories.slice(0, storyCount),
   ];
   const burstLines = burstLinesFor(theme.character, heroName);
+  // 見出しの称号。レベルと設定が届いてから出す。
+  const title =
+    progress.data === null || settings === null
+      ? null
+      : displayTitle(theme, settings.titleId, levelState(progress.data).level);
 
   return (
     <ScreenLayout>
       <ScreenHeader
         title="エネスタ"
         subtitle={theme.tagline}
-        summary={<TodaySummary remote={daily} />}
+        summary={<TodaySummary remote={daily} title={title} />}
       />
       {/* ボーナスを受け取ったら、見出しの連続日数も読み直す。 */}
       <DailyGreeting theme={theme} onClaimed={() => void daily.reload()} />

@@ -5,6 +5,7 @@ import { GACHA_SLOTS } from "@/domain/gacha";
 import { RANK_LEVELS } from "@/domain/progress";
 import { DEFAULT_WORLD_ID, themes, themeToCssVars, worldsToCss } from "@/themes";
 import { fillHeroName, MAX_HERO_NAME_LENGTH } from "@/domain/hero-name";
+import { TITLE_SLOT, titleFromPrizeName } from "@/domain/titles";
 import { isWorldId, WORLD_IDS, type HexColor } from "@/themes/types";
 
 function collectStrings(value: unknown): string[] {
@@ -160,6 +161,14 @@ describe.each(WORLD_IDS)("世界線 %s", (id) => {
         readFileSync(new URL(`../../public${image}`, import.meta.url));
       }
     }
+  });
+
+  it("ガチャの称号は「称号「…」」の形で、セットしたときは中身だけを出す", () => {
+    const { name } = theme.gacha.prizes[TITLE_SLOT];
+    expect(name).toMatch(/^称号「[^「」]+」$/);
+    expect(titleFromPrizeName(name)).toBe(name.slice(3, -1));
+    // 称号はレベルの称号と重ならない。
+    expect(theme.progress.ranks).not.toContain(titleFromPrizeName(name));
   });
 
   it("キャラクターの絵が public/ にあり、重すぎない", () => {

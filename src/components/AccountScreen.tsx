@@ -8,6 +8,7 @@ import { ALERT, HEADING, PANEL } from "./form-styles";
 import { HeroNamePanel } from "./HeroNamePanel";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
+import { TitlePanel } from "./TitlePanel";
 
 export function AccountScreen() {
   const { data } = useAccount();
@@ -36,6 +37,7 @@ export function AccountScreen() {
         <div className="flex flex-col gap-5">
           <AccountPanel justSignedIn={login === "ok"} />
           <HeroNamePanel />
+          <TitlePanel />
           {isSignedIn && <AiKeyPanel />}
           {data?.kind === "guest" && (
             <section aria-labelledby="ai-key-title" className={PANEL}>
@@ -73,7 +75,7 @@ function PrivacyNote() {
         </div>
         <div>
           <dt className="font-bold">このアプリで付けたもの</dt>
-          <dd>学習の記録、カード、解答、用語、説明、選んだ世界線、主人公の名前、写真とメモ。</dd>
+          <dd>学習の記録、カード、解答、用語、説明、選んだ世界線、主人公の名前、選んだ称号、写真とメモ。</dd>
         </div>
         <div>
           <dt className="font-bold">写真とメモの扱い</dt>

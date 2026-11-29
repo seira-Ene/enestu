@@ -13,6 +13,7 @@ import { HEADING, PANEL, SECONDARY_BUTTON } from "./form-styles";
 import { useSettings } from "./SettingsProvider";
 import { LoadingBlock } from "./LoadingBlock";
 import { CountUp } from "./CountUp";
+import { displayTitle } from "./title-text";
 
 type Props = {
   theme: WorldTheme;
@@ -69,7 +70,8 @@ function LevelBody({
   theme: WorldTheme;
   totals: ProgressTotals;
 }) {
-  const { ranks, stories } = theme.progress;
+  const { stories } = theme.progress;
+  const titleId = useSettings().data?.titleId ?? null;
   const { level, current, needed } = levelState(totals);
   const rankCount = unlockedRankCount(level);
   const nextRank = nextRankLevel(level);
@@ -77,13 +79,16 @@ function LevelBody({
   return (
     <>
       <p className="flex items-baseline justify-between gap-2">
-        <span className="font-display min-w-0 text-xl">
-          {ranks[rankCount - 1]}
+        <span className="font-display min-w-0 text-xl break-words">
+          {displayTitle(theme, titleId, level)}
         </span>
         <span className="font-display shrink-0 text-xl text-primary tabular-nums">
           Lv.{level}
         </span>
       </p>
+      <Link href="/account#title" className="-mt-2 self-start text-xs text-accent underline">
+        称号を変える
+      </Link>
       <div className="flex flex-col gap-1">
         <div
           role="meter"

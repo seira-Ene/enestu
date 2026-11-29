@@ -521,6 +521,85 @@ describe("引き継ぎ", () => {
       ]);
     });
 
+    const setTitle = (column: OwnerColumn, id: string, title: string | null) =>
+      db.asOwner(`update user_settings set title_id = $2 where ${column} = $1`, [id, title]);
+    const titlesOf = (column: OwnerColumn, id: string) =>
+      db.asOwner(`select hero_name, title_id from user_settings where ${column} = $1`, [id]);
+
+    it("アカウントに称号がなければ、称号だけ移り、名前はアカウントのまま", async () => {
+      await setup("device_id", device, "そら");
+      await setTitle("device_id", device, "item:cafe-ssr1");
+      await setup("user_id", alice, "うみ");
+      await claim(alice);
+      expect(await titlesOf("user_id", alice)).toEqual([
+        { hero_name: "うみ", title_id: "item:cafe-ssr1" },
+      ]);
+      expect(await titlesOf("device_id", device)).toEqual([
+        { hero_name: "そら", title_id: null },
+      ]);
+    });
+
+    it("名前も称号もなければ、両方が移る。アカウントの称号は優先する", async () => {
+      await setup("device_id", device, "そら");
+      await setTitle("device_id", device, "rank:live:2");
+      await setup("user_id", alice, null);
+      await claim(alice);
+      expect(await titlesOf("user_id", alice)).toEqual([
+        { hero_name: "そら", title_id: "rank:live:2" },
+      ]);
+      expect(await titlesOf("device_id", device)).toEqual([
+        { hero_name: null, title_id: null },
+      ]);
+
+      const other = randomUUID();
+      await setup("device_id", other, null);
+      await setTitle("device_id", other, "rank:cafe:1");
+      await claim(alice, other);
+      expect(await titlesOf("user_id", alice)).toEqual([
+        { hero_name: "そら", title_id: "rank:live:2" },
+      ]);
+      expect(await titlesOf("device_id", other)).toEqual([
+        { hero_name: null, title_id: "rank:cafe:1" },
+      ]);
+    });
+
+    it("名前だけを写すときも、アカウントの称号はそのままで、端末の称号も消さない", async () => {
+      await setup("device_id", device, "そら");
+      await setTitle("device_id", device, "item:cafe-ssr1");
+      await setup("user_id", alice, null);
+      await setTitle("user_id", alice, "rank:live:2");
+      await claim(alice);
+      expect(await titlesOf("user_id", alice)).toEqual([
+        { hero_name: "そら", title_id: "rank:live:2" },
+      ]);
+      expect(await titlesOf("device_id", device)).toEqual([
+        { hero_name: null, title_id: "item:cafe-ssr1" },
+      ]);
+    });
+
+    it("アカウントに設定がなければ、称号も設定ごと移る", async () => {
+      await setup("device_id", device, null);
+      await setTitle("device_id", device, "rank:otome:5");
+      await claim(alice);
+      expect(await titlesOf("user_id", alice)).toEqual([
+        { hero_name: null, title_id: "rank:otome:5" },
+      ]);
+    });
+
+    it.each(["rank:cafe:6", "rank:mars:1", "item:cafe-ssr2", "item:cafe-r1", "称号", ""])(
+      "決まった形でない称号（%j）は入れられない",
+      async (title) => {
+        await setup("user_id", alice, null);
+        expect(
+          await db.errorCode(
+            { user: alice },
+            "update user_settings set title_id = $1 where user_id = $2",
+            [title, alice],
+          ),
+        ).toBe(SQLSTATE.checkViolation);
+      },
+    );
+
     it("他人の名前は、見ることも変えることもできない", async () => {
       await setup("user_id", bob, "うみ");
       const as: Actor = { user: alice };
