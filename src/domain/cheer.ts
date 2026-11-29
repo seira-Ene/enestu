@@ -4,7 +4,9 @@ import type {
   QuizCheers,
   ThemeCheers,
   ThemeExplain,
+  ThemeHomeMoods,
 } from "@/themes/types";
+import { fillDays, type HomeMood } from "./daily";
 import type { ExplanationRank } from "./explanation";
 import type { Quest } from "./weakness";
 
@@ -111,6 +113,16 @@ export function selectQuestLine(
     case "clear":
       return lines[quest.kind];
   }
+}
+
+/** ホームの立ち絵が表情を変えるときのセリフ。褒めるセリフには、連続日数を入れる。 */
+export function selectHomeMoodLine(
+  moods: ThemeHomeMoods,
+  mood: NonNullable<HomeMood>,
+  seed: number,
+): string {
+  if (mood.kind === "sulky") return pickLine(moods.sulky, seed);
+  return fillDays(pickLine(moods.praise, seed), mood.days);
 }
 
 function pickLine(

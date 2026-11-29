@@ -70,6 +70,7 @@ export type ThemeCharacter = {
   readonly namedBurstTalk: NamedLines;
   /** その日初めて開いたときのセリフ。 */
   readonly greeting: ThemeGreeting;
+  readonly homeMoods: ThemeHomeMoods;
   /** null なら src/components/characters のSVGを使う。 */
   readonly images: CharacterImages | null;
 };
@@ -84,6 +85,14 @@ export type ThemeGreeting = {
   readonly returned: CheerLines;
   /** 節目の連続日数になったとき。 */
   readonly milestone: readonly [DaysLine, ...DaysLine[]];
+};
+
+/** ホームの立ち絵が、表情を変えるときのセリフ。 */
+export type ThemeHomeMoods = {
+  /** 前回の訪問から何日も空いた日（ログインボーナスを受け取るまで）。拗ねたり心配したりする。泣き顔と一緒に出る。 */
+  readonly sulky: CheerLines;
+  /** 今日を含めて3日以上続けて来た日。褒める。{days} に連続日数が入る。笑顔と一緒に出る。 */
+  readonly praise: CheerLines;
 };
 
 /** 1つ以上のセリフ。空配列は型エラーになる。 */

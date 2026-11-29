@@ -35,6 +35,21 @@ const SHAPES = {
     frame: "aspect-[4/3]",
     crop: "object-[50%_20%]",
   },
+  // ホームの一枚絵の枠に、喜んでいる絵か拗ねた絵を入れる。顔から上半身を見せる。
+  heroHappy: {
+    source: "happy",
+    width: 640,
+    height: 700,
+    frame: "aspect-[2/1] lg:aspect-[16/10]",
+    crop: "object-[50%_18%]",
+  },
+  heroSad: {
+    source: "sad",
+    width: 640,
+    height: 700,
+    frame: "aspect-[2/1] lg:aspect-[16/10]",
+    crop: "object-[50%_18%]",
+  },
   sad: {
     source: "sad",
     width: 640,
@@ -46,7 +61,10 @@ const SHAPES = {
 
 type Props = {
   theme: WorldTheme;
-  /** scene は一枚絵、hero はホーム用に低くした一枚絵、banner は横長、happy と sad は表情。 */
+  /**
+   * scene は一枚絵、hero はホーム用に低くした一枚絵、banner は横長、happy と sad は表情。
+   * heroHappy と heroSad は、ホームの枠に入れた表情の絵。
+   */
   kind: keyof typeof SHAPES;
 };
 
