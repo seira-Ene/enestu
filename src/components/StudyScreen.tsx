@@ -254,7 +254,12 @@ export function StudyScreen() {
             onDiscard={handleDiscard}
           />
           <DailyMissions remote={daily} world={theme.id} />
-          <DailyQuest theme={theme.quest} remote={stats} />
+          <DailyQuest
+            theme={theme.quest}
+            remote={stats}
+            daily={daily}
+            world={theme.id}
+          />
           <StudyHistory
             terms={theme.terms}
             logs={todayLogs}

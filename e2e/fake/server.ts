@@ -162,8 +162,10 @@ class Backend {
       }
       case "/control/add-answers": {
         // ミッションを試すため、その端末に今日の解答を count 件足す。
+        // correct=false なら、すべて不正解（苦手の科目にするとき）。
         const device = url.searchParams.get("device") ?? "";
         const count = Number(url.searchParams.get("count"));
+        const isCorrect = url.searchParams.get("correct") !== "false";
         await this.exclusive(async () => {
           const card = crypto.randomUUID();
           await this.db.asOwner(
@@ -173,9 +175,9 @@ class Backend {
           );
           await this.db.asOwner(
             `insert into answer_logs (id, device_id, card_id, user_answer, is_correct, answered_at)
-             select gen_random_uuid(), $1, $2, '答', true, now()
+             select gen_random_uuid(), $1, $2, '答', $4::boolean, now()
              from generate_series(1, $3::int)`,
-            [device, card, count],
+            [device, card, count, isCorrect],
           );
         });
         return {};

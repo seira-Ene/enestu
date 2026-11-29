@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AI_DAILY_LIMIT } from "@/domain/ai-key";
 import type { AiQuest } from "@/domain/ai-quest";
-import { jstDateKey } from "@/domain/study-time";
+import { dailyDay } from "@/domain/daily";
 import { QUEST_ANSWERS, QUEST_STUDY_SECONDS } from "@/domain/weakness";
 import { askAiQuest } from "@/lib/ai-api";
 import { saveQuest } from "@/lib/daily-quest";
@@ -33,7 +33,7 @@ export function AiQuestAdvisor({ onAdopted }: { onAdopted: () => Promise<void> }
 
   async function handleAdopt(quest: AiQuest) {
     saveQuest({
-      date: jstDateKey(new Date()),
+      date: dailyDay(new Date()),
       kind: quest.kind,
       subject: quest.subject,
       ai: { title: quest.title, steps: quest.steps, reason: quest.reason },

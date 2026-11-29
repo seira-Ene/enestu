@@ -3,6 +3,7 @@ import {
   type DailyClaim,
   type DailyKind,
   type DailyStatus,
+  type RewardQuest,
 } from "@/domain/daily";
 import type { WorldId } from "@/themes/types";
 import { getField, postForField, type ApiResult } from "./api-client";
@@ -12,10 +13,23 @@ export function fetchDailyStatus(): Promise<ApiResult<DailyStatus>> {
 }
 
 export function claimDaily(
-  kind: DailyKind,
+  kind: Exclude<DailyKind, "quest">,
   world: WorldId,
 ): Promise<ApiResult<DailyClaim>> {
   return postForField("/api/daily", { kind, world }, "claim", isDailyClaim);
+}
+
+/** 達成した今日のクエストの報酬を受け取る。達成したかはDBが確かめる。 */
+export function claimQuest(
+  quest: RewardQuest,
+  world: WorldId,
+): Promise<ApiResult<DailyClaim>> {
+  return postForField(
+    "/api/daily",
+    { kind: "quest", world, quest: { kind: quest.kind, subject: quest.subject } },
+    "claim",
+    isDailyClaim,
+  );
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

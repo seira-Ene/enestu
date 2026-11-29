@@ -4,7 +4,6 @@ import {
   canClaim,
   MISSIONS,
   missionProgress,
-  type DailyKind,
   type DailyStatus,
   type MissionKind,
 } from "@/domain/daily";
@@ -25,12 +24,12 @@ type Props = {
 /** 今日のミッション。達成したら、報酬を受け取れる。条件と報酬はDBが決める。 */
 export function DailyMissions({ remote, world }: Props) {
   const { data, error, reload } = remote;
-  const [claiming, setClaiming] = useState<DailyKind | null>(null);
+  const [claiming, setClaiming] = useState<MissionKind | "all_clear" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [claimError, setClaimError] = useState<string | null>(null);
   const { play } = useSound();
 
-  async function handleClaim(kind: DailyKind) {
+  async function handleClaim(kind: MissionKind | "all_clear") {
     setClaiming(kind);
     setNotice(null);
     setClaimError(null);
