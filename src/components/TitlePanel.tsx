@@ -32,7 +32,10 @@ export function TitlePanel() {
   const isLoaded =
     progress.data !== null && gacha.data !== null && settings.data !== null;
   const level = progress.data === null ? 1 : levelState(progress.data).level;
-  const owned = gacha.data === null ? [] : ownedTitleIds(level, gacha.data.collection);
+  const owned =
+    gacha.data === null
+      ? []
+      : ownedTitleIds(level, gacha.data.collection, gacha.data.crafted);
   const saved = settings.data?.titleId ?? null;
   const current = picked ?? saved ?? AUTO;
   // 今の世界線を先頭に。
@@ -106,9 +109,7 @@ export function TitlePanel() {
                     />
                     <span className="min-w-0 break-words">
                       {titleText(id)}
-                      {parseTitleId(id)?.kind === "item" && (
-                        <span className="ml-1 text-xs opacity-80">（ガチャ）</span>
-                      )}
+                      <TitleSource id={id} />
                     </span>
                   </label>
                 ))}
@@ -131,5 +132,14 @@ export function TitlePanel() {
         </form>
       )}
     </section>
+  );
+}
+
+/** レベルの称号には何も付けず、ガチャと交換の称号には、出どころを小さく添える。 */
+function TitleSource({ id }: { id: string }) {
+  const kind = parseTitleId(id)?.kind;
+  if (kind !== "item" && kind !== "craft") return null;
+  return (
+    <span className="ml-1 text-xs opacity-80">{kind === "item" ? "（ガチャ）" : "（交換）"}</span>
   );
 }

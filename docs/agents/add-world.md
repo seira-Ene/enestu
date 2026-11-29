@@ -1,7 +1,7 @@
 # 世界線の追加手順
 
 1. `src/themes/types.ts` の `WORLD_IDS` にidを足す。
-2. DBの `user_settings.world_id` と `gacha_items.world_id` の制約に、同じidを足すマイグレーションを作る。`gacha_items` には、`src/domain/gacha.ts` の `GACHA_SLOTS` の12枠を入れる。
+2. DBの `user_settings.world_id`・`gacha_items.world_id`・`material_exchanges.world_id` の制約と、`user_settings.title_id` の形の制限（`user_settings_title_id_check`）に、同じidを足すマイグレーションを作る。`gacha_items` には、`src/domain/gacha.ts` の `GACHA_SLOTS` の12枠を入れる。
 3. `src/themes/<id>.ts` を作り、`as const satisfies WorldTheme` でテーマを定義する。
    - 配色は6桁・小文字の16進カラーにし、文字と背景の明暗差を4.5:1以上にする。
    - キャラクターとセリフはオリジナルにする。実在の作品や人物を使わない。
@@ -9,6 +9,7 @@
    - `namedWelcome`、`namedTalk`、`namedBurstTalk` のセリフには `{name}` を含める。
    - `burstTalk` は、何度も続けて押されたときのセリフ。4つ以上にし、`talk` と重ねない。
    - `gacha.prizes` に12枠すべての景品を書く。ノーマルとレアの `text` は素材の説明、スペシャルレアから上はキャラクターのセリフにする（「」は付けない）。
+   - `gacha.specialTitle` に、素材の交換でもらえる特別な称号（`name`、10文字まで）と、もらったときのセリフ（`text`、40文字まで）を書く。
    - `character.greeting` に、さびしがるセリフ（`missed`、3つ以上）、おかえりのセリフ（`returned`、2つ以上）、連続日数のセリフ（`milestone`、3つ以上で `{days}` を含める）を書く。
    - `character.homeMoods` に、さぼったとき（`sulky`、3つ以上）と、3日以上連続のとき（`praise`、3つ以上。`{days}` を使える）のホームのセリフを書く。
    - `quiz.cheers.missStreak` に、3問続けて不正解のときの励ましのセリフを書く（3つ以上。泣き顔と一緒に出る）。

@@ -20,6 +20,7 @@ describe("titleId と parseTitleId", () => {
     [{ kind: "rank", world: "cafe", index: 1 }, "rank:cafe:1"],
     [{ kind: "rank", world: "otome", index: RANK_LEVELS.length }, "rank:otome:5"],
     [{ kind: "item", world: "dungeon" }, "item:dungeon-ssr1"],
+    [{ kind: "craft", world: "live" }, "craft:live"],
   ] as const)("%j は %s で、読み戻せる", (ref, id) => {
     expect(titleId(ref)).toBe(id);
     expect(parseTitleId(id)).toEqual(ref);
@@ -38,6 +39,9 @@ describe("titleId と parseTitleId", () => {
     "item:cafe-ssr1-x",
     "RANK:cafe:1",
     " rank:cafe:1",
+    "craft:mars",
+    "craft:",
+    "craft:cafe:1",
   ])("%j は読まない", (id) => {
     expect(parseTitleId(id)).toBeNull();
   });
@@ -62,6 +66,22 @@ describe("ownedTitleIds", () => {
     ]);
     expect(ids).toHaveLength(WORLD_IDS.length * 2 + 1);
     expect(ids[0]).toBe(`rank:${WORLD_IDS[0]}:1`);
+  });
+
+  it("特別な称号と交換した世界線は、その世界線のいちばん後ろに加える", () => {
+    const ids = ownedTitleIds(1, [{ itemId: "cafe-ssr1", copies: 1 }], ["cafe", "otome"]);
+    expect(ids.filter((id) => id.includes("cafe"))).toEqual([
+      "rank:cafe:1",
+      "item:cafe-ssr1",
+      "craft:cafe",
+    ]);
+    // 世界線の順に並ぶ。
+    expect(ids.filter((id) => id.startsWith("craft:"))).toEqual(
+      WORLD_IDS.filter((world) => world === "cafe" || world === "otome").map(
+        (world) => `craft:${world}`,
+      ),
+    );
+    expect(ids).toHaveLength(WORLD_IDS.length + 3);
   });
 
   it("最大まで解放すると、5つずつ", () => {

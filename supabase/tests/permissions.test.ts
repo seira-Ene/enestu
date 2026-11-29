@@ -46,6 +46,8 @@ const TABLE_PRIVILEGES: Readonly<
   gacha_pulls: { authenticated: ["SELECT"], service_role: ["SELECT"] },
   // 受け取りの記録も、受け取る関数の中でだけ足す。
   daily_claims: { authenticated: ["SELECT"], service_role: ["SELECT"] },
+  material_exchanges: { authenticated: ["SELECT"], service_role: ["SELECT"] },
+  material_spends: { authenticated: ["SELECT"], service_role: ["SELECT"] },
   gacha_items: {},
   gacha_rarities: {},
   // AIのキーは、本人は暗号文以外の列だけを読める（列ごとの権限）。暗号文は secret key だけが読む。
@@ -129,6 +131,9 @@ const FUNCTION_ROLES: Readonly<Record<string, readonly Role[]>> = {
   my_daily_quest_claim: ["authenticated"],
   daily_quest_claim: ["service_role"],
   daily_quest_claim_for: [],
+  my_material_exchange: ["authenticated"],
+  material_exchange: ["service_role"],
+  material_exchange_for: [],
   notify_notes_changed: [],
 };
 
@@ -142,11 +147,14 @@ const SECURITY_DEFINER: readonly string[] = [
   // ガチャは、券と記録を本人に書き換えさせないため。持ち主は引数で選ばせない。
   "gacha_pull",
   "gacha_status",
+  // 素材の交換も、交換の記録を本人に書き換えさせないため。
+  "material_exchange",
   "my_daily_claim",
   "my_daily_quest_claim",
   "my_daily_status",
   "my_gacha_pull",
   "my_gacha_status",
+  "my_material_exchange",
   "notify_notes_changed",
 ];
 

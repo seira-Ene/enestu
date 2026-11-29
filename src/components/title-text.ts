@@ -8,8 +8,14 @@ export function titleText(id: string): string | null {
   const ref = parseTitleId(id);
   if (ref === null) return null;
   const theme = themes[ref.world];
-  if (ref.kind === "rank") return theme.progress.ranks[ref.index - 1] ?? null;
-  return titleFromPrizeName(theme.gacha.prizes[TITLE_SLOT].name);
+  switch (ref.kind) {
+    case "rank":
+      return theme.progress.ranks[ref.index - 1] ?? null;
+    case "item":
+      return titleFromPrizeName(theme.gacha.prizes[TITLE_SLOT].name);
+    case "craft":
+      return theme.gacha.specialTitle.name;
+  }
 }
 
 /** 出す称号。セットしていなければ、今の世界線の、いちばん新しいレベルの称号。 */

@@ -221,6 +221,8 @@ export type GachaPrize = {
 /** 景品は、src/domain/gacha.ts の12枠すべてに置く。 */
 export type ThemeGacha = {
   readonly prizes: Readonly<Record<GachaSlot, GachaPrize>>;
+  /** 素材6種を3個ずつで交換する、特別な称号。name は「称号「」」を付けない名前、text はもらったときのセリフ。 */
+  readonly specialTitle: { readonly name: string; readonly text: string };
 };
 
 export type WorldTheme = {

@@ -21,6 +21,7 @@ import { fetchGacha, pullGacha, type GachaState } from "@/lib/gacha-api";
 import { useRemote, type Remote } from "@/lib/use-remote";
 import type { WorldTheme } from "@/themes/types";
 import { ALERT, HEADING, PANEL, PRIMARY_BUTTON, SECONDARY_BUTTON } from "./form-styles";
+import { ExchangePanel } from "./ExchangePanel";
 import { GachaReveal } from "./GachaReveal";
 import { PrizeCard } from "./PrizeCard";
 import { ScreenHeader } from "./ScreenHeader";
@@ -71,6 +72,7 @@ export function GachaScreen() {
             onPull={(count) => void handlePull(count)}
           />
           {results !== null && <ResultPanel theme={theme} results={results} />}
+          <ExchangePanel theme={theme} remote={remote} />
         </div>
         <CollectionPanel theme={theme} state={remote.data} />
       </div>
