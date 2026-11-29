@@ -7,10 +7,12 @@ import {
   pullSummary,
   rarityRank,
   spotlightPulls,
+  ticketShortage,
   type Pull,
+  type PullCount,
 } from "@/domain/gacha";
 import type { WorldTheme } from "@/themes/types";
-import { PRIMARY_BUTTON } from "./form-styles";
+import { ALERT, PRIMARY_BUTTON, SECONDARY_BUTTON } from "./form-styles";
 import { holdBgmDuck } from "@/lib/sound-engine";
 import { PrizeCard } from "./PrizeCard";
 import { useSound } from "./SoundProvider";
@@ -24,6 +26,18 @@ type Props = {
   /** 引くたびに変わる番号。同じ結果が続いても、演出を最初からやり直す。 */
   drawId: number;
   onClose: () => void;
+  /** 閉じずに、続けて引くため。 */
+  again: Again;
+};
+
+/** 結果の画面から、続けて引く。 */
+type Again = {
+  /** 今の券の枚数。 */
+  readonly tickets: number;
+  readonly isPulling: boolean;
+  /** 続けて引けなかったときの知らせ。 */
+  readonly error: string | null;
+  readonly onPull: (count: PullCount) => void;
 };
 
 /** ためる → めくる → ウルトラレア以上を1枚ずつ → まとめ。 */
@@ -40,7 +54,7 @@ export const FLIP_STEP_MS = 140;
 const FLIP_MS = 500;
 
 /** 引いたときの演出。動きを減らす設定なら、すぐにまとめを見せる。 */
-export function GachaReveal({ theme, pulls, drawId, onClose }: Props) {
+export function GachaReveal({ theme, pulls, drawId, onClose, again }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const isOpen = pulls !== null;
 
@@ -69,7 +83,7 @@ export function GachaReveal({ theme, pulls, drawId, onClose }: Props) {
     >
       {/* 引くたびに最初から演出する。 */}
       {pulls !== null && (
-        <Reveal key={drawId} theme={theme} pulls={pulls} onClose={onClose} />
+        <Reveal key={drawId} theme={theme} pulls={pulls} onClose={onClose} again={again} />
       )}
     </dialog>
   );
@@ -79,10 +93,12 @@ function Reveal({
   theme,
   pulls,
   onClose,
+  again,
 }: {
   theme: WorldTheme;
   pulls: readonly RevealedPull[];
   onClose: () => void;
+  again: Again;
 }) {
   const [stage, setStage] = useState<Stage>(() =>
     prefersReducedMotion() ? { kind: "done" } : { kind: "charge" },
@@ -179,7 +195,8 @@ function Reveal({
           <p role="status" className="text-sm">
             {pullSummary(pulls)}
           </p>
-          <button type="button" onClick={onClose} className={PRIMARY_BUTTON}>
+          <AgainButtons again={again} />
+          <button type="button" onClick={onClose} className={SECONDARY_BUTTON}>
             閉じる
           </button>
         </>
@@ -187,6 +204,47 @@ function Reveal({
         <button type="button" onClick={skip} className="self-end text-sm underline">
           飛ばす
         </button>
+      )}
+    </div>
+  );
+}
+
+/** 閉じずに、続けて引くボタン。券が足りないボタンは押せず、足りない数を知らせる。 */
+function AgainButtons({ again }: { again: Again }) {
+  const { tickets, isPulling, error, onPull } = again;
+  const shortage = ticketShortage(tickets);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => onPull(1)}
+          disabled={isPulling || tickets < 1}
+          className={SECONDARY_BUTTON}
+        >
+          <span className="block text-xs">もう一度</span>
+          単発
+          <span className="block text-xs">券1枚</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onPull(10)}
+          disabled={isPulling || tickets < 10}
+          className={PRIMARY_BUTTON}
+        >
+          <span className="block text-xs">続けて</span>
+          10連
+          <span className="block text-xs">券10枚</span>
+        </button>
+      </div>
+      <p className="text-sm">
+        持っている券：<span className="tabular-nums">{tickets}</span>枚
+        {shortage !== null && <span className="block text-accent">{shortage}</span>}
+      </p>
+      {error !== null && (
+        <p role="alert" className={ALERT}>
+          {error}
+        </p>
       )}
     </div>
   );

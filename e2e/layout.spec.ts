@@ -31,7 +31,10 @@ test.describe("PC", () => {
     await expect(heading).toHaveCount(1);
     const box = await heading.boundingBox();
     expect(box?.width ?? 0).toBeLessThanOrEqual(1);
-    await expect(header(page).getByText("ガチャ", { exact: true })).toBeHidden();
+    // ガチャは左メニューに1つだけ。
+    await expect(
+      page.getByRole("navigation", { name: "画面の切り替え（左）" }).getByRole("link", { name: /^ガチャ/ }),
+    ).toHaveCount(1);
 
     // ボーナスを受け取ると、連続日数が増える。
     await greeting(page).getByRole("button", { name: "受け取る" }).click();
@@ -64,16 +67,19 @@ test("初めての日は連続日数を出さず、ボーナスを受け取る�
   await expect(summary(page)).toContainText("連続ログイン 1日");
 });
 
-test("スマホでは、見出しのガチャボタンからガチャへ行け、ガチャの画面では印が付く", async ({
+const bottomNav = (page: Page) => page.getByRole("navigation", { name: "画面の切り替え" });
+
+test("スマホでは、下のメニューの6つ目からガチャへ行け、見出しにはガチャボタンを置かない", async ({
   page,
 }) => {
   await openFirstTime(page, "/cards");
-  const link = header(page).getByRole("link", { name: "ガチャ", exact: true });
-  await expect(link).toBeVisible();
-  await expect(link).not.toHaveAttribute("aria-current", "page");
-  await link.click();
+  await expect(bottomNav(page).getByRole("link")).toHaveCount(6);
+  const tab = bottomNav(page).getByRole("link", { name: /^ガチャ/ });
+  await expect(tab).not.toHaveAttribute("aria-current", "page");
+  await expect(header(page).getByRole("link", { name: "ガチャ", exact: true })).toHaveCount(0);
+  await tab.click();
   await expect(page).toHaveURL(/\/gacha$/);
-  await expect(header(page).getByRole("link", { name: "ガチャ", exact: true })).toHaveAttribute(
+  await expect(bottomNav(page).getByRole("link", { name: /^ガチャ/ })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -82,21 +88,22 @@ test("スマホでは、見出しのガチャボタンからガチャへ行け�
 test.describe("幅320px", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("見出しの2段目（ログイン・ガチャ・音）が1行に収まり、横にはみ出さない", async ({ page }) => {
+  test("下のメニューの6つが押しやすい広さで1行に並び、横にはみ出さない", async ({ page }) => {
     await openFirstTime(page);
-    const row = [
-      header(page).getByRole("link", { name: /ログイン/ }),
-      header(page).getByRole("link", { name: "ガチャ", exact: true }),
-      header(page).getByRole("button", { name: "音", exact: true }),
-    ];
-    const centers = await Promise.all(
-      row.map(async (item) => {
-        const box = await item.boundingBox();
-        if (box === null) throw new Error("見えない");
-        return box.y + box.height / 2;
-      }),
-    );
-    for (const center of centers) expect(Math.abs(center - (centers[0] ?? 0))).toBeLessThan(4);
+    const boxes = await bottomNav(page)
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON()));
+    expect(boxes).toHaveLength(6);
+    for (const box of boxes) {
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(box.top - boxes[0].top)).toBeLessThan(2);
+    }
+    // 見出しの2段目（ログインと音）も1行のまま。
+    const login = await header(page).getByRole("link", { name: /ログイン/ }).boundingBox();
+    const sound = await header(page).getByRole("button", { name: "音", exact: true }).boundingBox();
+    if (login === null || sound === null) throw new Error("見えない");
+    expect(Math.abs(login.y + login.height / 2 - (sound.y + sound.height / 2))).toBeLessThan(4);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

@@ -17,6 +17,7 @@ import {
   rarityRates,
   spotlightPulls,
   ticketsEarned,
+  ticketShortage,
   ticketsLeft,
   starsOf,
 } from "./gacha";
@@ -217,5 +218,17 @@ describe("gachaLimitMessage", () => {
     expect(gachaLimitMessage("device")).toBe(
       "ガチャは24時間で100回までです。時間をおいてから試してください。ログインすると、1日1,000回まで引けます。",
     );
+  });
+});
+
+describe("ticketShortage", () => {
+  it.each([
+    [0, "券が足りません（単発はあと1枚）"],
+    [1, "10連は券が足りません（あと9枚）"],
+    [9, "10連は券が足りません（あと1枚）"],
+    [10, null],
+    [25, null],
+  ])("券が%d枚なら %s", (tickets, message) => {
+    expect(ticketShortage(tickets)).toBe(message);
   });
 });

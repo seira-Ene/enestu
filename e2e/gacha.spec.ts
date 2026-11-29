@@ -265,3 +265,61 @@ test("引くボタンをすばやく2回押しても、1回だけ引く", async 
   await expect(tickets(page, 2)).toBeVisible();
   await expect(page.getByRole("region", { name: "引いた結果" }).getByRole("listitem")).toHaveCount(1);
 });
+
+test("結果の画面から、閉じずに続けて引け、券が足りなくなるとボタンを止めて知らせる", async ({
+  page,
+}) => {
+  const device = await useDevice(page);
+  await addStudy({ device }, 12 * 30);
+  await openFirstTime(page, "/gacha");
+  await expect(tickets(page, 12)).toBeVisible();
+
+  await startPull(page, "単発");
+  await reveal(page).getByRole("button", { name: "飛ばす" }).click();
+  await expect(reveal(page).getByText("持っている券：11枚")).toBeVisible();
+
+  // もう一度単発：閉じずに、次の演出が始まる。
+  await reveal(page).getByRole("button", { name: /^もう一度\s*単発/ }).click();
+  await expect(reveal(page).getByRole("heading", { name: "ガチャ", exact: true })).toBeVisible();
+  await reveal(page).getByRole("button", { name: "飛ばす" }).click();
+  await expect(reveal(page).getByText("持っている券：10枚")).toBeVisible();
+  await expect(reveal(page).getByText(/券が足りません/)).toHaveCount(0);
+
+  // 続けて10連。
+  await reveal(page).getByRole("button", { name: /^続けて\s*10連/ }).click();
+  await reveal(page).getByRole("button", { name: "飛ばす" }).click();
+  await expect(reveal(page).getByRole("status")).toBeVisible();
+  await expect(reveal(page).getByText("持っている券：0枚")).toBeVisible();
+  await expect(reveal(page).getByRole("button", { name: /^もう一度\s*単発/ })).toBeDisabled();
+  await expect(reveal(page).getByRole("button", { name: /^続けて\s*10連/ })).toBeDisabled();
+  await expect(reveal(page)).toContainText("券が足りません（単発はあと1枚）");
+
+  await reveal(page).getByRole("button", { name: "閉じる" }).click();
+  await expect(reveal(page)).toHaveCount(0);
+  await expect(tickets(page, 0)).toBeVisible();
+  await expect(page.getByRole("region", { name: "引いた結果" }).getByRole("listitem")).toHaveCount(10);
+});
+
+test("券が10枚に足りないと、続けて10連だけを止めて、あと何枚かを知らせる", async ({ page }) => {
+  const device = await useDevice(page);
+  await addStudy({ device }, 4 * 30);
+  await openFirstTime(page, "/gacha");
+  await startPull(page, "単発");
+  await reveal(page).getByRole("button", { name: "飛ばす" }).click();
+  await expect(reveal(page).getByRole("button", { name: /^もう一度\s*単発/ })).toBeEnabled();
+  await expect(reveal(page).getByRole("button", { name: /^続けて\s*10連/ })).toBeDisabled();
+  await expect(reveal(page)).toContainText("10連は券が足りません（あと7枚）");
+});
+
+test("続けて引いて1日の上限に届いたら、結果の画面の中で知らせる", async ({ page }) => {
+  const device = await useDevice(page);
+  // これまでに引いた分も券を使っているので、その分と、あと2回分を用意する。
+  await addStudy({ device }, (GACHA_DAILY_LIMITS.device + 1) * 30);
+  // あと1回で上限。
+  await addRecentPulls({ device }, GACHA_DAILY_LIMITS.device - 1);
+  await openFirstTime(page, "/gacha");
+  await startPull(page, "単発");
+  await reveal(page).getByRole("button", { name: "飛ばす" }).click();
+  await reveal(page).getByRole("button", { name: /^もう一度\s*単発/ }).click();
+  await expect(reveal(page).getByRole("alert")).toHaveText(gachaLimitMessage("device"));
+});

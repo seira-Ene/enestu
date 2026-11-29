@@ -96,6 +96,14 @@ export function ticketsLeft({ earned, spent }: GachaStatus): number {
   return Math.max(0, earned - spent);
 }
 
+/** 券が足りないときの知らせ。どちらも引けるなら null。 */
+export function ticketShortage(tickets: number): string | null {
+  const most = PULL_COUNTS[PULL_COUNTS.length - 1];
+  if (tickets >= most) return null;
+  if (tickets < 1) return "券が足りません（単発はあと1枚）";
+  return `10連は券が足りません（あと${most - tickets}枚）`;
+}
+
 /** あと何回引けば、ウルトラレア以上が出るか（その回を含む）。 */
 export function pullsUntilPity({ sinceTop }: GachaStatus): number {
   return Math.max(1, GACHA_PITY - sinceTop);
