@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { AccountLink } from "./AccountLink";
-import { GachaLink } from "./GachaLink";
 import { SoundButton } from "./SoundButton";
 import { WorldButton } from "./WorldButton";
 
@@ -15,7 +14,7 @@ type Props = {
 };
 
 /**
- * 全画面共通の見出し。右上から世界線、下の行からアカウント・ガチャ・音の設定へ進める。
+ * 全画面共通の見出し。右上から世界線、下の行からアカウントと音の設定へ進める。
  * PC版では、どれも左メニューにあるため出さない。
  */
 export function ScreenHeader({ title, subtitle, summary }: Props) {
@@ -36,11 +35,10 @@ export function ScreenHeader({ title, subtitle, summary }: Props) {
           <WorldButton />
         </div>
       </div>
-      <div className="flex items-center gap-2 lg:hidden">
+      <div className="flex items-center gap-3 lg:hidden">
         <div className="min-w-0 flex-1">
           <AccountLink />
         </div>
-        <GachaLink />
         <SoundButton />
       </div>
     </header>

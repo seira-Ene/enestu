@@ -79,6 +79,12 @@ export function GachaScreen() {
         pulls={revealing}
         drawId={drawId}
         onClose={() => setRevealing(null)}
+        again={{
+          tickets: remote.data === null ? 0 : ticketsLeft(remote.data.status),
+          isPulling,
+          error,
+          onPull: (count) => void handlePull(count),
+        }}
       />
     </ScreenLayout>
   );
