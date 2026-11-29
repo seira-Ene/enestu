@@ -134,6 +134,7 @@ const FUNCTION_ROLES: Readonly<Record<string, readonly Role[]>> = {
   my_material_exchange: ["authenticated"],
   material_exchange: ["service_role"],
   material_exchange_for: [],
+  material_stock_of: [],
   notify_notes_changed: [],
 };
 
