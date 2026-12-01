@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AccountPanel } from "./AccountPanel";
 import { AiKeyPanel } from "./AiKeyPanel";
 import { useAccount } from "./AccountProvider";
-import { ALERT, HEADING, PANEL } from "./form-styles";
+import { ALERT, HEADING, PANEL, SECONDARY_BUTTON } from "./form-styles";
 import { HeroNamePanel } from "./HeroNamePanel";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
@@ -38,6 +39,17 @@ export function AccountScreen() {
           <AccountPanel justSignedIn={login === "ok"} />
           <HeroNamePanel />
           <TitlePanel />
+          <section aria-labelledby="friends-title" className={PANEL}>
+            <h2 id="friends-title" className={HEADING}>
+              フレンド
+            </h2>
+            <p className="text-sm">
+              フレンドコードを教え合って、いっしょにがんばる仲間を作れます。ログインすると使えます。
+            </p>
+            <Link href="/friends" className={SECONDARY_BUTTON}>
+              フレンドの画面へ
+            </Link>
+          </section>
           {isSignedIn && <AiKeyPanel />}
           {data?.kind === "guest" && (
             <section aria-labelledby="ai-key-title" className={PANEL}>
@@ -75,7 +87,7 @@ function PrivacyNote() {
         </div>
         <div>
           <dt className="font-bold">このアプリで付けたもの</dt>
-          <dd>学習の記録、カード、解答、用語、説明、選んだ世界線、主人公の名前、選んだ称号、写真とメモ。</dd>
+          <dd>学習の記録、カード、解答、用語、説明、選んだ世界線、主人公の名前、選んだ称号、写真とメモ、フレンドコードとフレンドのつながり。</dd>
         </div>
         <div>
           <dt className="font-bold">写真とメモの扱い</dt>

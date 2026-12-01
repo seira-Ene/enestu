@@ -53,6 +53,11 @@ const TABLE_PRIVILEGES: Readonly<
   // AIのキーは、本人は暗号文以外の列だけを読める（列ごとの権限）。暗号文は secret key だけが読む。
   ai_keys: { authenticated: ["DELETE"], service_role: ["SELECT"] },
   ai_requests: { authenticated: ["SELECT"] },
+  // フレンドの表は、本人にも直接は読ませない。my_friend_* 関数を通す。
+  friend_codes: {},
+  friend_links: {},
+  friend_blocks: {},
+  friend_code_attempts: {},
 };
 
 /** 列だけに許す追加。 */
@@ -94,6 +99,11 @@ const POLICY_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   // 持ち主のいない表。ポリシーを置かず、誰にも読ませない。
   gacha_items: [],
   gacha_rarities: [],
+  // フレンドの表。ポリシーを置かず、関数の中でだけ読み書きする。
+  friend_codes: [],
+  friend_links: [],
+  friend_blocks: [],
+  friend_code_attempts: [],
 };
 
 /** 本人が行を消せるテーブル。増やすときは理由を確かめる。 */
@@ -136,6 +146,18 @@ const FUNCTION_ROLES: Readonly<Record<string, readonly Role[]>> = {
   material_exchange_for: [],
   material_stock_of: [],
   notify_notes_changed: [],
+  friend_code_new: [],
+  friend_lock: [],
+  friend_count: [],
+  friend_require_name: [],
+  my_friend_code: ["authenticated"],
+  my_friend_request: ["authenticated"],
+  my_friend_respond: ["authenticated"],
+  my_friend_remove: ["authenticated"],
+  my_friend_block: ["authenticated"],
+  my_friend_unblock: ["authenticated"],
+  my_friend_list: ["authenticated"],
+  my_friend_blocks: ["authenticated"],
 };
 
 /** 所有者の権限で動く関数。RLSを迂回するため、増やすときは理由を確かめる。 */
@@ -153,6 +175,15 @@ const SECURITY_DEFINER: readonly string[] = [
   "my_daily_claim",
   "my_daily_quest_claim",
   "my_daily_status",
+  // フレンドは、相手のコード・名前・行を、本人に表を見せずに扱うため。
+  "my_friend_block",
+  "my_friend_blocks",
+  "my_friend_code",
+  "my_friend_list",
+  "my_friend_remove",
+  "my_friend_request",
+  "my_friend_respond",
+  "my_friend_unblock",
   "my_gacha_pull",
   "my_gacha_status",
   "my_material_exchange",
