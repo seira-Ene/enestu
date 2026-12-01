@@ -15,7 +15,6 @@ import {
   pullsUntilPity,
   rarityRank,
   rarityRates,
-  spotlightPulls,
   ticketsEarned,
   ticketShortage,
   ticketsLeft,
@@ -201,11 +200,6 @@ describe("演出", () => {
     expect(highestRarity([pull(1, "n"), pull(2, "ssr"), pull(3, "r")])).toBe("ssr");
     expect(highestRarity([pull(1, "pr"), pull(2, "ur")])).toBe("pr");
     expect(highestRarity([])).toBe("n");
-  });
-
-  it("ウルトラレア以上だけを、順に大きく見せる", () => {
-    const pulls = [pull(1, "ur"), pull(2, "ssr"), pull(3, "pr"), pull(4, "n")];
-    expect(spotlightPulls(pulls).map(({ seq }) => seq)).toEqual([1, 3]);
   });
 
   it("結果のまとめは、珍しい順に数を言う", () => {

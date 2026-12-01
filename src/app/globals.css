@@ -271,6 +271,149 @@ body {
   }
 }
 
+/* ガチャ①：SRとSSRは、めくれたあとに金色の光の筋が横切る。SSRは金とピンクで強く光る */
+.gacha-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: min(var(--decor-radius), 14px);
+  background: linear-gradient(
+      110deg,
+      transparent 35%,
+      rgb(255 236 160 / 0.9) 50%,
+      transparent 65%
+    )
+    no-repeat;
+  background-size: 300% 100%;
+  box-shadow: 0 0 16px rgb(255 200 80 / 0.85);
+  animation: gold-sweep 0.9s ease-out both;
+  animation-delay: var(--flash-delay, 0ms);
+}
+.gacha-flash[data-rarity="ssr"]::after {
+  background-image: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgb(255 214 232 / 0.95) 45%,
+    rgb(255 236 160 / 0.95) 55%,
+    transparent 70%
+  );
+  box-shadow: 0 0 26px rgb(255 150 200 / 0.9);
+}
+@keyframes gold-sweep {
+  0% {
+    opacity: 0;
+    background-position: 100% 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0% 0;
+  }
+}
+
+/* 光の玉の昇格。色が変わる瞬間に、ふくらんで強く光る */
+.gacha-orb-promote {
+  animation: orb-promote 0.6s ease-out both;
+}
+@keyframes orb-promote {
+  0% {
+    transform: scale(1);
+    filter: brightness(1.6);
+  }
+  40% {
+    transform: scale(1.25);
+    filter: brightness(2.6);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1.6);
+  }
+}
+
+/* カードの昇格。1段下の色の幕が、はじけて消える */
+.gacha-veil {
+  animation: veil-burst 0.45s ease-in both;
+  animation-delay: var(--veil-delay, 0ms);
+}
+@keyframes veil-burst {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: brightness(2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+    visibility: hidden;
+  }
+}
+.gacha-rankup {
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  border: 2px solid var(--theme-primary);
+  animation: rank-up 1.2s ease-out both;
+  animation-delay: var(--veil-delay, 0ms);
+}
+@keyframes rank-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* SSRのカットイン。斜めの帯が横から入り、キャラクターとセリフが続く */
+.gacha-cutin-band {
+  background: linear-gradient(100deg, #b8860b, #ffd6e8, #ffe9a3, #b8860b);
+  clip-path: polygon(0 8%, 100% 0, 100% 92%, 0 100%);
+  animation: cutin-band 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+@keyframes cutin-band {
+  from {
+    transform: translateX(110%) skewX(-12deg);
+  }
+}
+.gacha-cutin-art {
+  animation: cutin-slide 0.55s 0.15s ease-out both;
+}
+.gacha-cutin-text {
+  animation: cutin-slide 0.55s 0.3s ease-out both;
+}
+@keyframes cutin-slide {
+  from {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+}
+/* 自然に次へ進むまでの時間を、下の線で見せる */
+.gacha-cutin-timer {
+  transform-origin: left;
+  animation: cutin-timer linear both; /* 長さは CUTIN_MS（画面で指定する） */
+}
+@keyframes cutin-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 /* その日初めて開いたときの表情。さびしいときは青みとしずく、うれしいときはきらめき */
 .greeting-art[data-mood="sad"] img {
   filter: saturate(0.85) brightness(0.95) hue-rotate(-8deg);

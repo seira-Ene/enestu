@@ -33,6 +33,8 @@ export const SOUND_NAMES = [
   "flip",
   "rare",
   "fanfare",
+  "cutin",
+  "rankup",
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
@@ -118,6 +120,34 @@ export const SOUND_EFFECTS: Readonly<Record<SoundName, readonly Tone[]>> = {
   ],
   flip: noiseBurst(0, 0.07, 0.25, 4000),
   rare: arpeggio(bell, [91, 96], 0.1, 0.5, 0.32),
+  // SSRのカットイン。帯が横切る風の音に、きらめく鈴を添える。
+  cutin: [
+    {
+      wave: "noise",
+      from: 0,
+      start: 0,
+      duration: 0.32,
+      gain: 0.22,
+      attack: 0.12,
+      filter: { type: "bandpass", frequency: 1800 },
+      pan: -0.3,
+    },
+    ...shift(arpeggio(bell, [84, 88, 91, 96], 0.06, 0.4, 0.26), 0.18),
+  ],
+  // 昇格。音が上がりながら光が強くなり、最後の音をのばす。
+  rankup: [
+    {
+      wave: "triangle",
+      from: 392,
+      to: 1568,
+      start: 0,
+      duration: 0.35,
+      gain: 0.22,
+      attack: 0.05,
+      reverb: 0.3,
+    },
+    ...shift(chord(bell, [84, 88, 91], 0, 0.6, 0.3), 0.32),
+  ],
   fanfare: [
     // ドラムロール
     ...Array.from({ length: 8 }, (_, index) => snare(index * 0.035, 0.12 + index * 0.012)).flat(),

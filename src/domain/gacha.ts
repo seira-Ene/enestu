@@ -219,13 +219,6 @@ export function highestRarity(pulls: readonly Pull[]): RarityId {
   );
 }
 
-/** 演出の最後に、1枚ずつ大きく見せる景品（ウルトラレア以上）。 */
-export function spotlightPulls<T extends Pull>(pulls: readonly T[]): T[] {
-  return pulls.filter(
-    (pull) => rarityRank(pull.rarity) >= rarityRank(PITY_FLOOR),
-  );
-}
-
 /** 読み上げ用の、結果のまとめ。 */
 export function pullSummary(pulls: readonly Pull[]): string {
   const counts = GACHA_RARITIES.map(({ id, label }) => ({
