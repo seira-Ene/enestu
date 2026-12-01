@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState } from "react";
 import {
   ALL_CLEAR_REWARD,
@@ -13,6 +14,7 @@ import type { WorldId } from "@/themes/types";
 import { ALERT, HEADING, ITEM, PANEL } from "./form-styles";
 import { rewardPreview, rewardText } from "./reward-text";
 import { useSound } from "./SoundProvider";
+import { STUDY_SUBJECT_ID } from "./StudyTimer";
 import { LoadingBlock } from "./LoadingBlock";
 
 type Props = {
@@ -121,12 +123,13 @@ function MissionRow({
   const shown = kind === "study" ? Math.floor(current / 60) : current;
   const total = kind === "study" ? Math.floor(goal / 60) : goal;
   const unit = { study: "分", answers: "問", explain: "個" }[kind];
+  const isOpen = !status.claimed.includes(kind) && !canClaim(status, kind);
 
   return (
     <li className={`${ITEM} flex flex-col gap-2`}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-bold">{label}</p>
+          {isOpen ? <MissionLink kind={kind} label={label} /> : <p className="font-bold">{label}</p>}
           <p className="text-xs">{reward}</p>
         </div>
         <ClaimButton
@@ -157,6 +160,46 @@ function MissionRow({
         </span>
       </div>
     </li>
+  );
+}
+
+/** 未達成のミッションから、それができる場所へ移る。 */
+const MISSION_PAGES: Readonly<Record<Exclude<MissionKind, "study">, string>> = {
+  answers: "/quiz",
+  explain: "/quiz?mode=explain",
+};
+
+function MissionLink({ kind, label }: { kind: MissionKind; label: string }) {
+  const className =
+    "text-left font-bold underline decoration-dotted underline-offset-4 hover:decoration-solid";
+  const text = (
+    <>
+      {label}
+      <span aria-hidden="true" className="ml-1 text-accent">
+        ▶
+      </span>
+    </>
+  );
+  if (kind === "study") {
+    // 勉強はこの画面のタイマーでする。科目の欄まで送り、入力できるようにする。
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          const input = document.getElementById(STUDY_SUBJECT_ID);
+          input?.scrollIntoView({ block: "center" });
+          input?.focus({ preventScroll: true });
+        }}
+        className={className}
+      >
+        {text}
+      </button>
+    );
+  }
+  return (
+    <Link href={MISSION_PAGES[kind]} className={className}>
+      {text}
+    </Link>
   );
 }
 

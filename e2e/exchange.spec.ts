@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MATERIAL_SLOTS, SPECIAL_TITLE_COST, XP_DAILY_LIMIT } from "../src/domain/exchange";
 import { cafe } from "../src/themes/cafe";
+import { live } from "../src/themes/live";
 import { addPrize, addStudy, ageExchanges, openFirstTime } from "./helpers";
 
 const exchange = (page: Page) => page.getByRole("region", { name: "交換所" });
@@ -32,9 +33,7 @@ test("ノーマルの素材10個を券1枚と交換し、使い切った素材�
     exchange(page).getByRole("button", { name: "レアの素材5個を券1枚と交換する" }),
   ).toHaveCount(0);
 
-  await exchange(page)
-    .getByRole("button", { name: "ノーマルの素材10個を券1枚と交換する" })
-    .click();
+  await exchange(page).getByRole("button", { name: "ノーマルの素材10個を券1枚と交換する" }).click();
   await expect(exchange(page).getByRole("status")).toHaveText("券1枚と交換しました。");
   await expect(tickets(page, 1)).toBeAttached();
   await expect(exchange(page).getByRole("listitem").first()).toContainText(
@@ -169,9 +168,7 @@ test("素材でもらった経験値でも、レベルの称号が解放され�
     });
   expect((await setTitle()).status()).toBe(400);
 
-  await exchange(page)
-    .getByRole("button", { name: "レアの素材2個を経験値30と交換する" })
-    .click();
+  await exchange(page).getByRole("button", { name: "レアの素材2個を経験値30と交換する" }).click();
   await expect(exchange(page).getByRole("status")).toHaveText(
     "経験値30をもらいました。Lv.6になりました！新しい称号とセリフ！",
   );
@@ -198,5 +195,35 @@ test("幅320pxでも、交換の文字がボタンに重ならず、横にはみ
         .evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
     ).toBe(true);
   }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("持っている素材を、すべての世界線の分まとめて見られる", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await openGacha(page, { "cafe-n1": 10, "live-r2": 2 });
+  const materials = page.getByRole("region", { name: "持っている素材" });
+  const cafeList = materials.getByRole("list", { name: `${cafe.displayName}の素材` });
+  // 今の世界線（カフェ）を開いておく。持ったことのない素材は名前を伏せる。
+  await expect(cafeList).toBeVisible();
+  await expect(cafeList.getByRole("listitem").first()).toContainText(
+    `${cafe.gacha.prizes.n1.name}10個`,
+  );
+  await expect(cafeList.getByRole("listitem").nth(1)).toHaveText(/^N？？？0個$/);
+  await expect(materials).toContainText("ノーマル10個・レア0個");
+
+  // ほかの世界線は、開くと見える。
+  const liveList = materials.getByRole("list", { name: `${live.displayName}の素材` });
+  await expect(liveList).toBeHidden();
+  await materials.locator("summary").filter({ hasText: live.displayName }).click();
+  await expect(liveList.getByRole("listitem").nth(4)).toContainText(
+    `${live.gacha.prizes.r2.name}2個`,
+  );
+
+  // 交換で使い切った素材は、名前を出したまま 0 にする。
+  await exchange(page).getByRole("button", { name: "ノーマルの素材10個を券1枚と交換する" }).click();
+  await expect(exchange(page).getByRole("status")).toHaveText("券1枚と交換しました。");
+  await expect(cafeList.getByRole("listitem").first()).toContainText(
+    `${cafe.gacha.prizes.n1.name}0個`,
+  );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

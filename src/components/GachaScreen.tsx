@@ -23,6 +23,7 @@ import type { WorldTheme } from "@/themes/types";
 import { ALERT, HEADING, PANEL, PRIMARY_BUTTON, SECONDARY_BUTTON } from "./form-styles";
 import { ExchangePanel } from "./ExchangePanel";
 import { GachaReveal } from "./GachaReveal";
+import { MaterialsPanel } from "./MaterialsPanel";
 import { PrizeCard } from "./PrizeCard";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
@@ -73,6 +74,9 @@ export function GachaScreen() {
           />
           {results !== null && <ResultPanel theme={theme} results={results} />}
           <ExchangePanel theme={theme} remote={remote} />
+          {remote.data !== null && (
+            <MaterialsPanel current={theme.id} collection={remote.data.collection} />
+          )}
         </div>
         <CollectionPanel theme={theme} state={remote.data} />
       </div>

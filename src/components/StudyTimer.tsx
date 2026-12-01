@@ -3,6 +3,9 @@ import { formatClock } from "@/domain/study-time";
 import type { ThemeTerms } from "@/themes/types";
 import { ALERT, PANEL, PRIMARY_BUTTON, TEXT_INPUT } from "./form-styles";
 
+/** 科目の欄。今日のミッションから、ここへ移る。 */
+export const STUDY_SUBJECT_ID = "study-subject";
+
 /** 待機中／計測中／保存中／保存失敗。 */
 export type TimerPhase = "ready" | "running" | "saving" | "unsaved";
 
@@ -44,6 +47,7 @@ export function StudyTimer({
       <label className="flex flex-col gap-1">
         <span className="text-sm text-accent">{terms.subject}（科目名）</span>
         <input
+          id={STUDY_SUBJECT_ID}
           type="text"
           value={subject}
           onChange={(event) => onSubjectChange(event.target.value)}
