@@ -66,9 +66,11 @@ type QuizRun = {
 export function QuizScreen() {
   const { theme } = useWorld();
   const isWide = useWide();
-  const [mode, setMode] = useState<Mode>("quiz");
+  /** URLの ?mode=explain なら、言語化から開く（今日のミッションから来たとき）。 */
+  const startsWithExplain = useSearchParams().get("mode") === "explain";
+  const [mode, setMode] = useState<Mode>(startsWithExplain ? "explain" : "quiz");
   /** 一度でも言語化を開いたか。開くまでは、用語を読み込まない。 */
-  const [hasOpenedExplain, setHasOpenedExplain] = useState(false);
+  const [hasOpenedExplain, setHasOpenedExplain] = useState(startsWithExplain);
   const [explainRank, setExplainRank] = useState<ExplanationRank | null>(null);
   const cards = useRemote(fetchCards);
   const history = useRemote(fetchAnswerLogs);
