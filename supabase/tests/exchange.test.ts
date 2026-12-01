@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { EXCHANGE_DAILY_LIMIT, EXCHANGES, SPECIAL_TITLE_COST } from "@/domain/exchange";
+import {
+  EXCHANGE_DAILY_LIMIT,
+  EXCHANGES,
+  SPECIAL_TITLE_COST,
+  XP_DAILY_LIMIT,
+  XP_EXCHANGES,
+} from "@/domain/exchange";
 import { TestDb, type Actor, type Row } from "./test-db";
 
 /** 素材の交換が、決めたレートで、持っている分だけ、二重にならずにできること。 */
@@ -119,6 +125,123 @@ describe("券と交換", () => {
     expect((await exchange("ticket_n")).error).toBeNull();
     expect((await exchange("ticket_n")).error).toBe("not_enough");
     expect(await earned()).toBe(1);
+  });
+});
+
+describe("経験値と交換", () => {
+  /** 今日の始まり（朝4時、日本時間）。 */
+  const TODAY_START =
+    "((daily_day(now())::timestamp + interval '4 hours') at time zone 'Asia/Tokyo')";
+
+  const materialXp = async (id: string = device) =>
+    Number(
+      (await db.as("service_role", "select material_xp from progress_totals($1)", [id]))[0]
+        ?.material_xp,
+    );
+
+  it("ノーマル5個で25、レア2個で30。レベル用の合計に入り、券は増えない", async () => {
+    await give({ device }, { "cafe-n1": XP_EXCHANGES.xp_n.count + 1, "cafe-r2": 1, "cafe-r3": 1 });
+    expect((await exchange("xp_n")).rows).toEqual([
+      { kind: "xp_n", tickets: 0, title_id: null },
+    ]);
+    expect((await exchange("xp_r")).rows).toEqual([
+      { kind: "xp_r", tickets: 0, title_id: null },
+    ]);
+    expect(await collection()).toEqual({ "cafe-n1": 1, "cafe-r2": 0, "cafe-r3": 0 });
+    expect(await materialXp()).toBe(55);
+    expect(await earned()).toBe(0);
+    expect(
+      await db.as(
+        "service_role",
+        "select study_seconds::int, correct_count::int, material_xp::int from progress_totals($1)",
+        [device],
+      ),
+    ).toEqual([{ study_seconds: 0, correct_count: 0, material_xp: 55 }]);
+  });
+
+  it("足りなければ断る。ノーマルはレアの代わりにならない", async () => {
+    await give({ device }, { "cafe-n1": 20, "cafe-r1": XP_EXCHANGES.xp_r.count - 1 });
+    expect((await exchange("xp_r")).error).toBe("not_enough");
+    expect(await materialXp()).toBe(0);
+  });
+
+  it("1日100まで。超える交換は断り、素材は減らない", async () => {
+    await give({ device }, { "cafe-r1": 20, "cafe-n1": 30 });
+    for (let i = 0; i < 3; i++) expect((await exchange("xp_r")).error).toBeNull();
+    // 90 のあとは、25 でも超える。
+    expect((await exchange("xp_n")).error).toBe("xp_limit");
+    expect((await exchange("xp_r")).error).toBe("xp_limit");
+    expect(await collection()).toEqual({ "cafe-r1": 14, "cafe-n1": 30 });
+    expect(await materialXp()).toBe(90);
+    // 券との交換は、上限と関係なくできる。
+    expect((await exchange("ticket_n")).error).toBeNull();
+  });
+
+  it("ちょうど100までは交換できる。少しでも超えるなら断る", async () => {
+    await give({ device }, { "cafe-n1": 30, "cafe-r1": 2 });
+    for (let i = 0; i < 3; i++) expect((await exchange("xp_n")).error).toBeNull();
+    // 75 のあとの 30 は、105 になるので断る。
+    expect((await exchange("xp_r")).error).toBe("xp_limit");
+    expect((await exchange("xp_n")).error).toBeNull();
+    expect(await materialXp()).toBe(XP_DAILY_LIMIT);
+    expect((await exchange("xp_n")).error).toBe("xp_limit");
+  });
+
+  it("上限は朝4時（日本時間）で戻る", async () => {
+    await give({ device }, { "cafe-n1": 30 });
+    for (let i = 0; i < 4; i++) await exchange("xp_n");
+    // 今日の始まりちょうどは、今日の分。
+    await db.asOwner(
+      `update material_exchanges set created_at = ${TODAY_START} where device_id = $1`,
+      [device],
+    );
+    expect((await exchange("xp_n")).error).toBe("xp_limit");
+    // その1秒前は、昨日の分。
+    await db.asOwner(
+      `update material_exchanges set created_at = ${TODAY_START} - interval '1 second'
+       where device_id = $1`,
+      [device],
+    );
+    expect((await exchange("xp_n")).error).toBeNull();
+    expect(await materialXp()).toBe(XP_DAILY_LIMIT + XP_EXCHANGES.xp_n.xp);
+  });
+
+  it("上限は持ち主ごと。ほかの人や端末の分は数えない", async () => {
+    const other = randomUUID();
+    await give({ device: other }, { "cafe-n1": 30 });
+    for (let i = 0; i < 4; i++) await exchange("xp_n", "cafe", other);
+    await give({ device }, { "cafe-n1": 5 });
+    expect((await exchange("xp_n")).error).toBeNull();
+  });
+
+  it("ログインした人の分は my_progress_totals に入り、引き継いだ分も上限に数える", async () => {
+    await give({ device }, { "cafe-n1": 15 });
+    for (let i = 0; i < 3; i++) await exchange("xp_n");
+    await db.as("service_role", "select * from claim_device_records($1, $2)", [device, alice]);
+    expect(
+      await db.as({ user: alice }, "select material_xp::int from my_progress_totals()"),
+    ).toEqual([{ material_xp: 75 }]);
+    expect(await materialXp()).toBe(0);
+
+    await give({ user: alice }, { "cafe-n1": 10 });
+    expect((await userExchange(alice, "xp_n")).error).toBeNull();
+    expect((await userExchange(alice, "xp_n")).error).toBe("xp_limit");
+    const bob = await db.createUser();
+    expect(
+      await db.as({ user: bob }, "select material_xp::int from my_progress_totals()"),
+    ).toEqual([{ material_xp: 0 }]);
+  });
+
+  it("記録の経験値は、0から30まで", async () => {
+    const insert = (xp: number) =>
+      db.asOwner(
+        `insert into material_exchanges (device_id, kind, world_id, tickets, xp)
+         values ($1, 'xp_r', 'cafe', 0, $2)`,
+        [device, xp],
+      );
+    await expect(insert(-1)).rejects.toThrow(/check constraint/);
+    await expect(insert(31)).rejects.toThrow(/check constraint/);
+    await expect(insert(30)).resolves.toEqual([]);
   });
 });
 

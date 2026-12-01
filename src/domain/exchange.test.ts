@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   canExchangeTitle,
   EXCHANGES,
+  isXpExchange,
   MATERIAL_SLOTS,
   materialStock,
   parseExchangeRequest,
+  rarityMaterialCount,
   SPECIAL_TITLE_COST,
-  ticketMaterialCount,
+  XP_DAILY_LIMIT,
+  XP_EXCHANGES,
+  xpLeftToday,
 } from "./exchange";
 import { prizeKind, type OwnedPrize } from "./gacha";
 
@@ -26,9 +30,33 @@ describe("素材の枠", () => {
     });
     expect(SPECIAL_TITLE_COST).toBe(3);
   });
+
+  it("経験値は、ノーマル5個で25・レア2個で30、1日100まで", () => {
+    expect(XP_EXCHANGES).toEqual({
+      xp_n: { rarity: "n", count: 5, xp: 25 },
+      xp_r: { rarity: "r", count: 2, xp: 30 },
+    });
+    expect(XP_DAILY_LIMIT).toBe(100);
+  });
 });
 
-describe("materialStock と ticketMaterialCount", () => {
+describe("経験値との交換", () => {
+  it("経験値の交換かどうか", () => {
+    expect(isXpExchange("xp_n")).toBe(true);
+    expect(isXpExchange("xp_r")).toBe(true);
+    expect(isXpExchange("ticket_n")).toBe(false);
+    expect(isXpExchange("title")).toBe(false);
+  });
+
+  it("今日あと交換できる経験値。上限を超えていても0", () => {
+    expect(xpLeftToday(0)).toBe(100);
+    expect(xpLeftToday(90)).toBe(10);
+    expect(xpLeftToday(100)).toBe(0);
+    expect(xpLeftToday(130)).toBe(0);
+  });
+});
+
+describe("materialStock と rarityMaterialCount", () => {
   const collection = owned({
     "cafe-n1": 4,
     "cafe-n3": 7,
@@ -48,10 +76,10 @@ describe("materialStock と ticketMaterialCount", () => {
     ]);
   });
 
-  it("券の交換には、そのレアリティの合計を数える", () => {
-    expect(ticketMaterialCount("cafe", collection, "ticket_n")).toBe(11);
-    expect(ticketMaterialCount("cafe", collection, "ticket_r")).toBe(2);
-    expect(ticketMaterialCount("otome", collection, "ticket_n")).toBe(0);
+  it("券や経験値の交換には、そのレアリティの合計を数える", () => {
+    expect(rarityMaterialCount("cafe", collection, "n")).toBe(11);
+    expect(rarityMaterialCount("cafe", collection, "r")).toBe(2);
+    expect(rarityMaterialCount("otome", collection, "n")).toBe(0);
   });
 });
 
@@ -69,7 +97,7 @@ describe("canExchangeTitle", () => {
 });
 
 describe("parseExchangeRequest", () => {
-  it.each(["ticket_n", "ticket_r", "title"])("%s を受け付ける", (kind) => {
+  it.each(["ticket_n", "ticket_r", "xp_n", "xp_r", "title"])("%s を受け付ける", (kind) => {
     expect(parseExchangeRequest({ kind, world: "cafe", extra: 1 })).toEqual({
       ok: true,
       value: { kind, world: "cafe" },
@@ -79,6 +107,8 @@ describe("parseExchangeRequest", () => {
   it.each([
     [null, "送信内容の形式が正しくありません。"],
     [{ kind: "ticket_sr", world: "cafe" }, "交換の種類が正しくありません。"],
+    [{ kind: "xp_sr", world: "cafe" }, "交換の種類が正しくありません。"],
+    [{ kind: "toString", world: "cafe" }, "交換の種類が正しくありません。"],
     [{ world: "cafe" }, "交換の種類が正しくありません。"],
     [{ kind: "title", world: "mars" }, "世界線が正しくありません。"],
   ])("正しくない内容は断る（%j）", (body, error) => {

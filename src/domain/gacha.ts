@@ -1,5 +1,5 @@
 import { isWorldId, type WorldId } from "@/themes/types";
-import { totalXp, type ProgressTotals } from "./progress";
+import { studyXp, type StudyTotals } from "./progress";
 import { fail, type ParseResult } from "./validation";
 
 /**
@@ -79,8 +79,9 @@ export function rarityRank(id: RarityId): number {
   return GACHA_RARITIES.findIndex((rarity) => rarity.id === id) + 1;
 }
 
-export function ticketsEarned(totals: ProgressTotals): number {
-  return Math.floor(totalXp(totals) / XP_PER_TICKET);
+/** もらった券。素材と交換した経験値は数えない（素材 → 経験値 → 券 → 素材、と回らないように）。 */
+export function ticketsEarned(totals: StudyTotals): number {
+  return Math.floor(studyXp(totals) / XP_PER_TICKET);
 }
 
 /** DBが数えた、券と天井の状態。 */

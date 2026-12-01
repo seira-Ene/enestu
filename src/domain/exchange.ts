@@ -5,6 +5,7 @@ import { fail, type ParseResult } from "./validation";
 /**
  * 素材の交換。値は supabase/migrations の material_exchange_for と合わせる。
  * 券：同じ世界線の、そのレアリティの素材を count 個（種類は混ぜてよい）で1枚。
+ * 経験値：券と同じ数え方で、count 個で xp。1日（朝4時区切り）XP_DAILY_LIMIT まで。
  * 特別な称号：その世界線の素材6種を SPECIAL_TITLE_COST 個ずつ。世界線ごとに1回だけ。
  */
 export const EXCHANGES = {
@@ -16,9 +17,38 @@ export const EXCHANGES = {
 >;
 
 export type TicketExchange = keyof typeof EXCHANGES;
-export type ExchangeKind = TicketExchange | "title";
 
-export const EXCHANGE_KINDS: readonly ExchangeKind[] = ["ticket_n", "ticket_r", "title"];
+/** 経験値との交換。もらった経験値はレベルにだけ足し、ガチャの券には足さない。 */
+export const XP_EXCHANGES = {
+  xp_n: { rarity: "n", count: 5, xp: 25 },
+  xp_r: { rarity: "r", count: 2, xp: 30 },
+} as const satisfies Record<
+  string,
+  { readonly rarity: RarityId; readonly count: number; readonly xp: number }
+>;
+
+export type XpExchange = keyof typeof XP_EXCHANGES;
+export type ExchangeKind = TicketExchange | XpExchange | "title";
+
+export const EXCHANGE_KINDS: readonly ExchangeKind[] = [
+  "ticket_n",
+  "ticket_r",
+  "xp_n",
+  "xp_r",
+  "title",
+];
+
+export function isXpExchange(kind: ExchangeKind): kind is XpExchange {
+  return kind in XP_EXCHANGES;
+}
+
+/** 1日（朝4時区切り）に、素材と交換できる経験値。 */
+export const XP_DAILY_LIMIT = 100;
+
+/** 今日あと交換できる経験値。 */
+export function xpLeftToday(xpToday: number): number {
+  return Math.max(0, XP_DAILY_LIMIT - xpToday);
+}
 
 export const SPECIAL_TITLE_COST = 3;
 
@@ -45,14 +75,14 @@ export function materialStock(
   );
 }
 
-/** 券と交換するのに、そのレアリティの素材がいくつあるか。 */
-export function ticketMaterialCount(
+/** その世界線の、そのレアリティの素材がいくつあるか（券や経験値との交換に使える数）。 */
+export function rarityMaterialCount(
   world: WorldId,
   collection: readonly OwnedPrize[],
-  kind: TicketExchange,
+  rarity: RarityId,
 ): number {
   return materialStock(world, collection)
-    .filter(({ rarity }) => rarity === EXCHANGES[kind].rarity)
+    .filter((item) => item.rarity === rarity)
     .reduce((total, { count }) => total + count, 0);
 }
 

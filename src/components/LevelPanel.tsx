@@ -106,8 +106,12 @@ function LevelBody({
           />
         </div>
         <p className="flex flex-wrap justify-between gap-x-2 text-xs">
+          {/* 狭い画面でも、言葉の途中では折り返さない。 */}
           <span>
-            学習1分＝{XP_PER_MINUTE}、正解1問＝{XP_PER_CORRECT}
+            <span className="whitespace-nowrap">学習1分＝{XP_PER_MINUTE}、</span>
+            <span className="whitespace-nowrap">正解1問＝{XP_PER_CORRECT}、</span>
+            <wbr />
+            <span className="whitespace-nowrap">素材の交換（券にはならない）</span>
           </span>
           <span className="tabular-nums">
             {needed === 0 ? (

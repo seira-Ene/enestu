@@ -5,6 +5,7 @@ import {
   MAX_LEVEL,
   nextRankLevel,
   RANK_LEVELS,
+  studyXp,
   totalXp,
   unlockedRankCount,
   xpForLevel,
@@ -20,16 +21,31 @@ describe("totalXp", () => {
     [600, 4, 40],
     [-100, -1, 0],
   ])("%d秒・%d問 → %d", (studySeconds, correctCount, expected) => {
-    expect(totalXp({ studySeconds, correctCount })).toBe(expected);
+    expect(studyXp({ studySeconds, correctCount })).toBe(expected);
+    expect(totalXp({ studySeconds, correctCount, materialXp: 0 })).toBe(expected);
+  });
+
+  it("素材と交換した経験値も、レベル用の合計に足す", () => {
+    expect(totalXp({ studySeconds: 600, correctCount: 4, materialXp: 55 })).toBe(95);
+    expect(studyXp({ studySeconds: 600, correctCount: 4 })).toBe(40);
+    expect(totalXp({ studySeconds: 0, correctCount: 0, materialXp: -10 })).toBe(0);
   });
 });
 
 describe("levelState", () => {
   const at = (correctCount: number) =>
-    levelState({ studySeconds: 0, correctCount });
+    levelState({ studySeconds: 0, correctCount, materialXp: 0 });
 
   it("記録がなければレベル1", () => {
     expect(at(0)).toEqual({ level: 1, current: 0, needed: 50 });
+  });
+
+  it("素材と交換した経験値でも上がる", () => {
+    expect(levelState({ studySeconds: 0, correctCount: 5, materialXp: 25 })).toEqual({
+      level: 2,
+      current: 0,
+      needed: 100,
+    });
   });
 
   it("境界ちょうどで上がる", () => {

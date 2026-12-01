@@ -99,6 +99,11 @@ describe("券", () => {
     expect(ticketsEarned({ studySeconds: 60 * 60, correctCount: 12 })).toBe(3);
   });
 
+  it("素材と交換した経験値は、券に数えない", () => {
+    const totals = { studySeconds: 30 * 60, correctCount: 0, materialXp: 100 };
+    expect(ticketsEarned(totals)).toBe(1);
+  });
+
   it("残りは0より少なくならない", () => {
     expect(ticketsLeft({ earned: 5, spent: 3, sinceTop: 0 })).toBe(2);
     expect(ticketsLeft({ earned: 1, spent: 3, sinceTop: 0 })).toBe(0);

@@ -12,10 +12,15 @@ export const MIN_COMBO = 2;
 
 const XP_STEP = 25;
 
-/** これまでの合計。 */
-export type ProgressTotals = {
+/** 学習と正解の、これまでの合計。ガチャの券は、ここからだけ数える。 */
+export type StudyTotals = {
   readonly studySeconds: number;
   readonly correctCount: number;
+};
+
+/** これまでの合計。素材と交換した経験値も入る（レベルにだけ使い、券には足さない）。 */
+export type ProgressTotals = StudyTotals & {
+  readonly materialXp: number;
 };
 
 export type LevelState = {
@@ -26,9 +31,15 @@ export type LevelState = {
   readonly needed: number;
 };
 
-export function totalXp({ studySeconds, correctCount }: ProgressTotals): number {
+/** 学習と正解でもらった経験値。 */
+export function studyXp({ studySeconds, correctCount }: StudyTotals): number {
   const minutes = Math.floor(Math.max(0, studySeconds) / 60);
   return minutes * XP_PER_MINUTE + Math.max(0, correctCount) * XP_PER_CORRECT;
+}
+
+/** レベルに使う経験値。学習と正解に、素材と交換した分を足す。 */
+export function totalXp(totals: ProgressTotals): number {
+  return studyXp(totals) + Math.max(0, totals.materialXp);
 }
 
 /** そのレベルになるために要る、経験値の合計（1 → 0、2 → 50、3 → 150）。 */

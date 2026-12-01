@@ -326,6 +326,8 @@ export type Database = {
           kind: string;
           world_id: string;
           tickets: number;
+          /** 経験値と交換したときの、もらった経験値。ほかは0。 */
+          xp: number;
           created_at: string;
         };
         Insert: never;
@@ -423,7 +425,7 @@ export type Database = {
       };
       my_progress_totals: {
         Args: Record<PropertyKey, never>;
-        Returns: { study_seconds: number; correct_count: number }[];
+        Returns: { study_seconds: number; correct_count: number; material_xp: number }[];
       };
       my_subject_stats: {
         Args: { p_since: string };
@@ -439,7 +441,7 @@ export type Database = {
       };
       progress_totals: {
         Args: { p_device_id: string };
-        Returns: { study_seconds: number; correct_count: number }[];
+        Returns: { study_seconds: number; correct_count: number; material_xp: number }[];
       };
       subject_stats: {
         Args: { p_device_id: string; p_since: string };

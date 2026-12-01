@@ -101,6 +101,15 @@ export function alreadyExchanged(): Response {
   return problem(409, "exchanged", "この称号は、もう交換しました。");
 }
 
+/** 今日、素材と交換できる経験値を超える。 */
+export function xpLimitReached(limit: number): Response {
+  return problem(
+    409,
+    "xp_limit",
+    `素材と交換できる経験値は、1日${limit}までです。明日の朝4時から、また交換できます。`,
+  );
+}
+
 /** DBのトリガーが、件数の上限で止めたか。 */
 export function isRowLimit(error: { message?: string } | null): boolean {
   return error?.message === ROW_LIMIT_MESSAGE;

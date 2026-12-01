@@ -1,3 +1,4 @@
+import { dailyDayStart } from "@/domain/daily";
 import { gachaLimitMessage, parsePullRequest } from "@/domain/gacha";
 import {
   badRequest,
@@ -11,20 +12,22 @@ import {
 import { resolveOwner, type Owner } from "@/lib/owner";
 import { readCraftedWorlds } from "@/lib/titles-server";
 
-/** 券の状態と、持っている景品と、特別な称号と交換した世界線を返す。 */
+/** 券の状態・持っている景品・特別な称号と交換した世界線・今日素材と交換した経験値を返す。 */
 export async function GET(request: Request): Promise<Response> {
   const owner = await resolveOwner(request);
   if (!owner.ok) return owner.response;
 
   const action = "ガチャの読み込み";
   try {
-    const [status, collection, crafted] = await Promise.all([
+    const [status, collection, crafted, xpToday] = await Promise.all([
       readStatus(owner.value),
       readCollection(owner.value),
       readCraftedWorlds(owner.value),
+      readXpToday(owner.value),
     ]);
     if (status.error) return serverError(action, status.error);
     if (collection.error) return serverError(action, collection.error);
+    if (xpToday.error) return serverError(action, xpToday.error);
 
     const row = status.data[0];
     return success({
@@ -39,6 +42,7 @@ export async function GET(request: Request): Promise<Response> {
           copies: item.copies,
         })),
         crafted,
+        xpToday: xpToday.data.reduce((total, row) => total + row.xp, 0),
       },
     });
   } catch (error) {
@@ -87,6 +91,15 @@ function readStatus(owner: Owner) {
   return owner.kind === "user"
     ? owner.db.rpc("my_gacha_status")
     : owner.db.rpc("gacha_status", { p_device_id: owner.id });
+}
+
+/** 今日（朝4時から）素材と交換した経験値。上限はDBの関数が確かめる。 */
+function readXpToday(owner: Owner) {
+  return owner.db
+    .from("material_exchanges")
+    .select("xp")
+    .eq(owner.column, owner.id)
+    .gte("created_at", dailyDayStart(new Date()).toISOString());
 }
 
 function readCollection(owner: Owner) {
