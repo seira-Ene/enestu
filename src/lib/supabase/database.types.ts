@@ -356,6 +356,38 @@ export type Database = {
         Args: { p_device_id: string; p_kind: string; p_world_id: string };
         Returns: { kind: string; tickets: number; title_id: string | null }[];
       };
+      my_friend_code: {
+        Args: { p_renew: boolean };
+        Returns: string;
+      };
+      my_friend_request: {
+        Args: { p_code: string };
+        Returns: string;
+      };
+      my_friend_respond: {
+        Args: { p_link_id: number; p_accept: boolean };
+        Returns: string;
+      };
+      my_friend_remove: {
+        Args: { p_link_id: number };
+        Returns: boolean;
+      };
+      my_friend_block: {
+        Args: { p_link_id: number };
+        Returns: boolean;
+      };
+      my_friend_unblock: {
+        Args: { p_block_id: number };
+        Returns: boolean;
+      };
+      my_friend_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: { link_id: number; state: string; name: string | null; since: string }[];
+      };
+      my_friend_blocks: {
+        Args: Record<PropertyKey, never>;
+        Returns: { block_id: number; name: string | null; created_at: string }[];
+      };
       my_material_exchange: {
         Args: { p_kind: string; p_world_id: string };
         Returns: { kind: string; tickets: number; title_id: string | null }[];

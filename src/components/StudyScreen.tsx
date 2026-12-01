@@ -32,6 +32,7 @@ import { DailyGreeting } from "./DailyGreeting";
 import { DailyMissions } from "./DailyMissions";
 import { DailyQuest } from "./DailyQuest";
 import { LevelPanel } from "./LevelPanel";
+import { FriendsEntry } from "./FriendsEntry";
 import { LevelUpBanner } from "./LevelUpBanner";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
@@ -275,7 +276,10 @@ export function StudyScreen() {
             onReload={() => void loadLogs()}
           />
         </div>
-        <LevelPanel theme={theme} remote={progress} />
+        <div className="flex flex-col gap-5">
+          <LevelPanel theme={theme} remote={progress} />
+          <FriendsEntry />
+        </div>
       </div>
     </ScreenLayout>
   );

@@ -110,6 +110,16 @@ export function xpLimitReached(limit: number): Response {
   );
 }
 
+/** フレンド機能は、主人公の名前を決めてから使う。 */
+export function heroNameRequired(): Response {
+  return problem(409, "no_name", "フレンド機能を使うには、先に主人公の名前を決めてください。");
+}
+
+/** 探した行が、もうない（または本人のものではない）。 */
+export function notFound(message: string): Response {
+  return problem(404, "not_found", message);
+}
+
 /** DBのトリガーが、件数の上限で止めたか。 */
 export function isRowLimit(error: { message?: string } | null): boolean {
   return error?.message === ROW_LIMIT_MESSAGE;

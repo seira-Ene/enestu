@@ -87,13 +87,25 @@ async function callFunction(
   actor: Actor,
   { path, body }: RestRequest,
 ): Promise<RestReply> {
+  const name = path.slice("rpc/".length);
   const args = Object.entries(toRecord(parseJson(body)));
-  const list = args.map(([name], index) => `${quote(name)} => $${index + 1}`);
+  const list = args.map(([arg], index) => `${quote(arg)} => $${index + 1}`);
   const rows: Row[] = await db.as(
     actor,
-    `select * from public.${quote(path.slice("rpc/".length))}(${list.join(", ")})`,
+    `select * from public.${quote(name)}(${list.join(", ")})`,
     args.map(([, value]) => value),
   );
+  // PostgREST と同じく、1つの値を返す関数（returns text など）は、行ではなく値だけを返す。
+  const [info] = await db.asOwner(
+    `select p.proretset as is_set from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = $1`,
+    [name],
+  );
+  if (info?.is_set === false) {
+    const [row] = rows;
+    return { status: 200, body: row === undefined ? null : (Object.values(row)[0] ?? null) };
+  }
   return { status: 200, body: rows };
 }
 
