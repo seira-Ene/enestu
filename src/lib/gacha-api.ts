@@ -5,7 +5,7 @@ import {
   type Pull,
   type PullCount,
 } from "@/domain/gacha";
-import type { ExchangeKind, ExchangeResult } from "@/domain/exchange";
+import { EXCHANGE_KINDS, type ExchangeKind, type ExchangeResult } from "@/domain/exchange";
 import { isWorldId, type WorldId } from "@/themes/types";
 import { getField, postForField, type ApiResult } from "./api-client";
 
@@ -15,6 +15,8 @@ export type GachaState = {
   readonly collection: readonly OwnedPrize[];
   /** 特別な称号と交換した世界線。 */
   readonly crafted: readonly WorldId[];
+  /** 今日（朝4時から）素材と交換した経験値。 */
+  readonly xpToday: number;
 };
 
 export function fetchGacha(): Promise<ApiResult<GachaState>> {
@@ -45,7 +47,7 @@ function isExchangeResult(value: unknown): value is ExchangeResult {
   if (typeof value !== "object" || value === null) return false;
   const { kind, tickets, titleId }: Partial<Record<keyof ExchangeResult, unknown>> = value;
   return (
-    (kind === "ticket_n" || kind === "ticket_r" || kind === "title") &&
+    EXCHANGE_KINDS.some((item) => item === kind) &&
     isCount(tickets) &&
     (titleId === null || typeof titleId === "string")
   );
@@ -53,14 +55,15 @@ function isExchangeResult(value: unknown): value is ExchangeResult {
 
 function isGachaState(value: unknown): value is GachaState {
   if (typeof value !== "object" || value === null) return false;
-  const { status, collection, crafted }: Partial<Record<keyof GachaState, unknown>> =
+  const { status, collection, crafted, xpToday }: Partial<Record<keyof GachaState, unknown>> =
     value;
   return (
     isStatus(status) &&
     Array.isArray(collection) &&
     collection.every(isOwned) &&
     Array.isArray(crafted) &&
-    crafted.every(isWorldId)
+    crafted.every(isWorldId) &&
+    isCount(xpToday)
   );
 }
 

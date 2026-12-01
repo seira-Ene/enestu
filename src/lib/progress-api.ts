@@ -8,7 +8,9 @@ export function fetchProgress(): Promise<ApiResult<ProgressTotals>> {
 function isProgressTotals(value: unknown): value is ProgressTotals {
   if (typeof value !== "object" || value === null) return false;
   const fields: Partial<Record<keyof ProgressTotals, unknown>> = value;
-  return isCount(fields.studySeconds) && isCount(fields.correctCount);
+  return (
+    isCount(fields.studySeconds) && isCount(fields.correctCount) && isCount(fields.materialXp)
+  );
 }
 
 function isCount(value: unknown): value is number {

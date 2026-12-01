@@ -259,6 +259,18 @@ class Backend {
         );
         return {};
       }
+      case "/control/age-exchanges": {
+        // 1日の上限が戻るのを試すため、その端末の交換を1日前のことにする。
+        const device = url.searchParams.get("device") ?? "";
+        await this.exclusive(() =>
+          this.db.asOwner(
+            `update material_exchanges set created_at = created_at - interval '1 day'
+             where device_id = $1`,
+            [device],
+          ),
+        );
+        return {};
+      }
       case "/control/past-pulls": {
         // 天井を試すため、ウルトラレア未満を過去に count 回引いたことにする。
         const device = url.searchParams.get("device") ?? "";

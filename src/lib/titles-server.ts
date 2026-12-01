@@ -21,6 +21,7 @@ export async function ownsTitle(owner: Owner, id: string): Promise<boolean> {
   const { level } = levelState({
     studySeconds: row?.study_seconds ?? 0,
     correctCount: row?.correct_count ?? 0,
+    materialXp: row?.material_xp ?? 0,
   });
   const owned = collection.data.map((item) => ({
     itemId: item.item_id,

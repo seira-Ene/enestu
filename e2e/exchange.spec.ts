@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MATERIAL_SLOTS, SPECIAL_TITLE_COST } from "../src/domain/exchange";
+import { MATERIAL_SLOTS, SPECIAL_TITLE_COST, XP_DAILY_LIMIT } from "../src/domain/exchange";
 import { cafe } from "../src/themes/cafe";
-import { addPrize, addStudy, openFirstTime } from "./helpers";
+import { addPrize, addStudy, ageExchanges, openFirstTime } from "./helpers";
 
 const exchange = (page: Page) => page.getByRole("region", { name: "交換所" });
 const collection = (page: Page) => page.getByRole("region", { name: "図鑑" });
@@ -106,11 +106,86 @@ test("ボタンを使わずに送っても、足りない素材や2回目の称�
   expect((await setTitle("craft:live")).status()).toBe(400);
 });
 
+test("素材を経験値と交換し、レベルが上がるとお祝いする。券は増えず、1日100まで", async ({
+  page,
+  request,
+}) => {
+  // 学習で経験値1020（Lv.6、Lv.7まであと30）。
+  const device = await openGacha(page, { "cafe-n1": 11, "cafe-r1": 6 });
+  const left = (xp: number) => exchange(page).getByText(`今日はあと${xp}交換できます`);
+  const status = exchange(page).getByRole("status");
+  const rare = exchange(page).getByRole("button", { name: "レアの素材2個を経験値30と交換する" });
+  const normal = exchange(page).getByRole("button", {
+    name: "ノーマルの素材5個を経験値25と交換する",
+  });
+  await expect(left(XP_DAILY_LIMIT)).toBeVisible();
+
+  await rare.click();
+  await expect(status).toHaveText("経験値30をもらいました。Lv.7になりました！");
+  await expect(page.locator("[data-celebration]")).toHaveAttribute("data-size", "big");
+  await expect(left(70)).toBeVisible();
+
+  await normal.click();
+  await expect(status).toHaveText("経験値25をもらいました。");
+  await expect(left(45)).toBeVisible();
+  await rare.click();
+  await expect(status).toHaveText("経験値30をもらいました。");
+
+  // 残り15では、どちらも交換できない。素材はまだある。
+  await expect(left(15)).toBeVisible();
+  await expect(exchange(page).getByText("今日の分は終わりです")).toHaveCount(2);
+  await expect(rare).toHaveCount(0);
+  await expect(normal).toHaveCount(0);
+  // 経験値は券にならない。
+  await expect(tickets(page, 0)).toBeAttached();
+
+  const headers = { "x-device-id": device };
+  const over = await request.post("/api/gacha/exchange", {
+    headers,
+    data: { kind: "xp_n", world: "cafe" },
+  });
+  expect(over.status()).toBe(409);
+  expect(await over.json()).toMatchObject({ code: "xp_limit" });
+  const progress = await (await request.get("/api/progress", { headers })).json();
+  expect(progress).toMatchObject({ totals: { materialXp: 85 } });
+
+  // 次の日（朝4時から）は、また100まで交換できる。
+  await ageExchanges(device);
+  await page.reload();
+  await expect(left(XP_DAILY_LIMIT)).toBeVisible();
+  await expect(rare).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: cafe.progress.label })).toContainText("Lv.7");
+});
+
+test("素材でもらった経験値でも、レベルの称号が解放される", async ({ page, request }) => {
+  // 学習で経験値720（Lv.5、Lv.6まであと30。Lv.6で3つ目の称号）。
+  const device = await openGacha(page, { "cafe-n1": 8, "cafe-r1": 4 });
+  const setTitle = () =>
+    request.post("/api/settings", {
+      headers: { "x-device-id": device },
+      data: { titleId: "rank:cafe:3" },
+    });
+  expect((await setTitle()).status()).toBe(400);
+
+  await exchange(page)
+    .getByRole("button", { name: "レアの素材2個を経験値30と交換する" })
+    .click();
+  await expect(exchange(page).getByRole("status")).toHaveText(
+    "経験値30をもらいました。Lv.6になりました！新しい称号とセリフ！",
+  );
+  expect((await setTitle()).status()).toBe(201);
+});
+
 test("幅320pxでも、交換の文字がボタンに重ならず、横にはみ出さない", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await openGacha(page, { "cafe-n1": 12, "cafe-r1": 5 });
-  const rows = exchange(page).getByRole("listitem").filter({ has: page.getByRole("button") });
-  await expect(rows).toHaveCount(2);
+  // 券と経験値の交換の行（ほかの行を中に持たない、ボタンのある行）。
+  const rows = exchange(page)
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("button"), hasNot: page.getByRole("listitem") });
+  await expect(rows).toHaveCount(4);
   for (const row of await rows.all()) {
     const text = await row.locator("p").first().boundingBox();
     const button = await row.getByRole("button").boundingBox();

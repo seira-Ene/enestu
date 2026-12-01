@@ -96,6 +96,11 @@ export async function addRecentPulls(
   await control(`recent-pulls?kind=${kind}&owner=${id}&count=${count}`);
 }
 
+/** 1日の上限が戻るのを試すため、その端末の素材の交換を1日前のことにする。 */
+export async function ageExchanges(device: string): Promise<void> {
+  await control(`age-exchanges?device=${device}`);
+}
+
 /** 天井を試すため、その端末がウルトラレア未満を過去に count 回引いたことにする。 */
 export async function addPastPulls(device: string, count: number): Promise<void> {
   await control(`past-pulls?device=${device}&count=${count}`);

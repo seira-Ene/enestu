@@ -2,7 +2,7 @@ import type { ProgressTotals } from "@/domain/progress";
 import { serverError, success } from "@/lib/api-response";
 import { resolveOwner, type Owner } from "@/lib/owner";
 
-/** 自分の、これまでの合計（学習時間と正解数）を返す。 */
+/** 自分の、これまでの合計（学習時間・正解数・素材と交換した経験値）を返す。 */
 export async function GET(request: Request): Promise<Response> {
   const owner = await resolveOwner(request);
   if (!owner.ok) return owner.response;
@@ -16,6 +16,7 @@ export async function GET(request: Request): Promise<Response> {
     const totals: ProgressTotals = {
       studySeconds: row?.study_seconds ?? 0,
       correctCount: row?.correct_count ?? 0,
+      materialXp: row?.material_xp ?? 0,
     };
     return success({ totals });
   } catch (error) {
