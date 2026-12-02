@@ -39,6 +39,17 @@ export type ThemeDecor = {
   readonly buttonShadow: string;
   /** 見出しの前に付ける飾り。 */
   readonly ornament: string;
+  /**
+   * ウィンドウ（内容のパネル）の地の模様。CSSの背景の層（グラデーション）だけで書く。
+   * 色は rgb(r g b / a) か transparent だけにし、文字が読みにくくならないよう a は 0.08 以下にする。
+   */
+  readonly panelTexture: string;
+  /** ウィンドウの四隅の飾り。24×24 の左上の角に描く SVG のパス。ほかの角には、回して使う。 */
+  readonly corner: string;
+  /** 飾りを置く角の数。1 なら左上だけ。 */
+  readonly cornerCount: 1 | 4;
+  /** 見出しのリボンの形（CSS の clip-path。polygon か inset）。 */
+  readonly ribbon: string;
 };
 
 /** キャラクターの表情：ふだん／うれしい／心配。 */

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { fillDays } from "@/domain/daily";
 import { GACHA_SLOTS } from "@/domain/gacha";
 import { RANK_LEVELS } from "@/domain/progress";
-import { DEFAULT_WORLD_ID, themes, themeToCssVars, worldsToCss } from "@/themes";
+import { cornerMask, DEFAULT_WORLD_ID, themes, themeToCssVars, worldsToCss } from "@/themes";
 import { fillHeroName, MAX_HERO_NAME_LENGTH } from "@/domain/hero-name";
 import { TITLE_SLOT, titleFromPrizeName } from "@/domain/titles";
 import { isWorldId, WORLD_IDS, type HexColor } from "@/themes/types";
@@ -208,6 +208,8 @@ describe("世界線どうしの違い", () => {
       all.map((t) => t.colors.primary),
       all.map((t) => t.colors.background),
       all.map((t) => t.decor.ornament),
+      all.map((t) => t.decor.panelTexture),
+      all.map((t) => t.decor.corner),
       all.map((t) => t.character.images?.scene ?? t.id),
       all.map((t) => t.quiz.stage.gaugeLabel),
       all.map((t) => t.gacha.specialTitle.name),
@@ -217,12 +219,51 @@ describe("世界線どうしの違い", () => {
   });
 });
 
+describe("ウィンドウとリボンの飾り", () => {
+  it.each(WORLD_IDS)("%s の地の模様は、グラデーションだけで、文字を邪魔しない濃さ", (id) => {
+    const { panelTexture } = themes[id].decor;
+    expect(panelTexture).toMatch(/^(repeating-)?(linear|radial)-gradient\(/);
+    // 色は rgb(r g b / a) か transparent だけ。16進や名前の色は使わない。
+    expect(panelTexture).not.toMatch(/#[0-9a-f]{3,8}\b|\b(white|black|rgba|hsla?)\b/i);
+    const alphas = [...panelTexture.matchAll(/rgb\(\d+ \d+ \d+ \/ ([\d.]+)\)/g)].map((m) =>
+      Number(m[1]),
+    );
+    expect(alphas.length).toBeGreaterThan(0);
+    for (const alpha of alphas) expect(alpha).toBeLessThanOrEqual(0.08);
+    // 濃さの書いていない rgb() はない。
+    expect(panelTexture.match(/rgb\(/g)?.length ?? 0).toBe(alphas.length);
+  });
+
+  it.each(WORLD_IDS)("%s の四隅の飾りは SVG のパスだけ、リボンは clip-path の形", (id) => {
+    const { corner, cornerCount, ribbon } = themes[id].decor;
+    expect(corner).toMatch(/^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/);
+    expect([1, 4]).toContain(cornerCount);
+    expect(ribbon).toMatch(/^(polygon|inset)\(.+\)$/);
+  });
+
+  it("四隅の飾りは、数だけの角に、裏返して置く", () => {
+    const four = cornerMask("M1 1h2Z", 4);
+    expect(four.match(/url\(/g)).toHaveLength(4);
+    for (const position of ["top left", "top right", "bottom left", "bottom right"]) {
+      expect(four).toContain(`) ${position} / 16px 16px no-repeat`);
+    }
+    expect(four).toContain(encodeURIComponent("scale(-1 -1)"));
+    const one = cornerMask("M1 1h2Z", 1);
+    expect(one.match(/url\(/g)).toHaveLength(1);
+    expect(one).toContain("top left");
+    // HTML の中に置くので、山かっこはそのまま出さない。
+    expect(four).not.toMatch(/[<>]/);
+  });
+});
+
 describe("worldsToCss", () => {
   it("全世界線のCSSを出力する", () => {
     const css = worldsToCss();
     for (const id of WORLD_IDS) {
       expect(css).toContain(`[data-world="${id}"]{`);
       expect(css).toContain(`--theme-primary:${themes[id].colors.primary}`);
+      expect(css).toContain(`--decor-ribbon:${themes[id].decor.ribbon}`);
+      expect(css).toContain("--decor-corner-mask:url(");
     }
   });
 });

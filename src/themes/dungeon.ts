@@ -19,6 +19,14 @@ export const dungeon = {
     panelShadow: "0 0 0 4px var(--theme-background)",
     buttonShadow: "inset -4px -4px 0 rgb(0 0 0 / 0.3)",
     ornament: "◆",
+    // 石と羊皮紙のまだら。
+    panelTexture:
+      "radial-gradient(circle at 30% 40%, rgb(255 236 190 / 0.06) 0 1px, transparent 2px) 0 0 / 7px 7px, radial-gradient(circle at 70% 70%, rgb(0 0 0 / 0.08) 0 1px, transparent 2px) 3px 2px / 11px 11px",
+    // 角の鋲と、ひし形。
+    corner: "M1 1h10v2H3v8H1Z M17 2l3 3-3 3-3-3Z M6 6a2 2 0 1 0 0.01 0Z",
+    cornerCount: 4,
+    // 切れ込みの深い旗。
+    ribbon: "polygon(0 0, 100% 0, calc(100% - 0.6em) 50%, 100% 100%, 0 100%, 0.6em 50%)",
   },
   character: {
     name: "リュカ",
