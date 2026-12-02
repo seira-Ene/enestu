@@ -43,6 +43,8 @@ class Backend {
   readonly auth = new FakeAuth();
   readonly realtime = new FakeRealtime((token) => this.auth.verifyToken(token));
   readonly gemini = new FakeGemini();
+  /** 届いたお問い合わせの通知（Discord の Webhook の代わり）。 */
+  readonly webhooks: unknown[] = [];
   private readonly storage: FakeStorage;
   private readonly users = new Map<string, FakeUser>();
   /** DBのロールは接続に1つなので、1件ずつ処理する。 */
@@ -66,6 +68,10 @@ class Backend {
 
     if (url.pathname.startsWith("/control/")) {
       return sendJson(response, 200, await this.control(url));
+    }
+    if (url.pathname === "/webhook" && method === "POST") {
+      this.webhooks.push(JSON.parse(bytes.toString()));
+      return sendJson(response, 200, {});
     }
     if (url.pathname.startsWith("/v1beta/models/")) {
       const reply = this.gemini.handle(
@@ -259,6 +265,16 @@ class Backend {
         );
         return {};
       }
+      case "/control/make-admin": {
+        // 管理の画面を試すため、その利用者を管理者にする。
+        const user = url.searchParams.get("user") ?? "";
+        await this.exclusive(() =>
+          this.db.asOwner("insert into app_admins (user_id) values ($1)", [user]),
+        );
+        return {};
+      }
+      case "/control/webhooks":
+        return { webhooks: this.webhooks };
       case "/control/support-messages": {
         // お問い合わせが、どの持ち主の分として残ったかを確かめるため。本文の新しい順。
         const owner = url.searchParams.get("owner") ?? "";

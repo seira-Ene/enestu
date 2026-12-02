@@ -60,6 +60,8 @@ const TABLE_PRIVILEGES: Readonly<
   friend_code_attempts: {},
   // お問い合わせは、送った人も足すだけ（列ごとの権限）。読むのは管理者だけ。
   support_messages: {},
+  // 管理者の表は、だれにも直接は読ませない。is_admin と admin_* 関数を通す。
+  app_admins: {},
 };
 
 /** 列だけに許す追加。 */
@@ -112,6 +114,7 @@ const POLICY_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   friend_code_attempts: [],
   // 本人は足すだけ。上限を数えるため、本人の行の番号・日時だけ読める（列ごとの権限）。
   support_messages: ["INSERT", "SELECT"],
+  app_admins: [],
 };
 
 /** 本人が行を消せるテーブル。増やすときは理由を確かめる。 */
@@ -168,10 +171,18 @@ const FUNCTION_ROLES: Readonly<Record<string, readonly Role[]>> = {
   my_friend_blocks: ["authenticated"],
   enforce_support_total_limit: [],
   touch_support_message: [],
+  is_admin: ["authenticated"],
+  admin_support_list: ["authenticated"],
+  admin_support_counts: ["authenticated"],
+  admin_support_update: ["authenticated"],
 };
 
 /** 所有者の権限で動く関数。RLSを迂回するため、増やすときは理由を確かめる。 */
 const SECURITY_DEFINER: readonly string[] = [
+  // 管理者だけが、お問い合わせを読み書きするため。関数の中で管理者かを確かめる。
+  "admin_support_counts",
+  "admin_support_list",
+  "admin_support_update",
   "claim_device_records",
   // 毎日の報酬も、受け取りの記録を本人に書き換えさせないため。
   "daily_claim",
@@ -182,6 +193,8 @@ const SECURITY_DEFINER: readonly string[] = [
   // ガチャは、券と記録を本人に書き換えさせないため。持ち主は引数で選ばせない。
   "gacha_pull",
   "gacha_status",
+  // 呼んだ本人が管理者かだけを答える（管理者の表は読ませない）。
+  "is_admin",
   // 素材の交換も、交換の記録を本人に書き換えさせないため。
   "material_exchange",
   "my_daily_claim",

@@ -12,4 +12,6 @@ export const FAKE_ENV = {
   BYOK_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
   // Gemini の代わりに、まねたサーバーへ送る。
   GEMINI_API_BASE_URL: FAKE_URL,
+  // お問い合わせの通知（Discord の Webhook）の代わりに、まねたサーバーへ送る。
+  SUPPORT_NOTIFY_WEBHOOK_URL: `${FAKE_URL}/webhook`,
 } as const;

@@ -402,6 +402,33 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: { block_id: number; name: string | null; created_at: string }[];
       };
+      is_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      admin_support_list: {
+        Args: { p_status: string | null; p_before_id: number | null };
+        Returns: {
+          id: number;
+          kind: string;
+          body: string;
+          reply_email: string | null;
+          page: string | null;
+          status: string;
+          admin_note: string | null;
+          by_user: boolean;
+          created_at: string;
+          updated_at: string;
+        }[];
+      };
+      admin_support_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: { status: string; count: number }[];
+      };
+      admin_support_update: {
+        Args: { p_id: number; p_status: string; p_note: string };
+        Returns: boolean;
+      };
       my_material_exchange: {
         Args: { p_kind: string; p_world_id: string };
         Returns: { kind: string; tickets: number; title_id: string | null }[];
