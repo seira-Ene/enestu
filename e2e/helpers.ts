@@ -96,6 +96,18 @@ export async function addRecentPulls(
   await control(`recent-pulls?kind=${kind}&owner=${id}&count=${count}`);
 }
 
+/** その利用者を管理者にする。 */
+export async function makeAdmin(user: string): Promise<void> {
+  await control(`make-admin?user=${user}`);
+}
+
+/** これまでに届いた、お問い合わせの通知。 */
+export async function readWebhooks(): Promise<unknown[]> {
+  const body = await control("webhooks");
+  const { webhooks } = toRecord(body);
+  return Array.isArray(webhooks) ? webhooks : [];
+}
+
 /** その端末か利用者が送ったお問い合わせ（新しい順）。 */
 export async function readSupportMessages(owner: string): Promise<unknown> {
   return control(`support-messages?owner=${owner}`);
