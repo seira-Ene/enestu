@@ -92,6 +92,82 @@ body {
   }
 }
 
+/*
+ * D1：RPGらしいウィンドウ・リボンの見出し・▶のコマンド。
+ * 形と模様は世界線のテーマ（--decor-*）から取る。レイヤーの外に書き、ユーティリティより優先する。
+ */
+
+/* 内容のパネルを、地の模様と四隅の飾りのあるウィンドウにする。上の帯とダイアログには付けない */
+.panel.window {
+  position: relative;
+  isolation: isolate;
+  background: var(--decor-panel-texture), var(--theme-surface);
+}
+.panel.window::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--theme-accent);
+  opacity: 0.85;
+  mask: var(--decor-corner-mask);
+}
+
+/* 見出しを、メインの色の帯（リボン）にする。文字は背景の色（ボタンと同じ組み合わせ） */
+.ribbon {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.3rem 1.1rem;
+  background: var(--theme-primary);
+  color: var(--theme-background);
+  clip-path: var(--decor-ribbon);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * 押せる大きなボタンの文字の前に、コマンドの「▶」を出す。文字ではなく図形なので、読み上げの名前は変わらない。
+ * 文字のすぐ前に置くので、狭い画面でも文字と重ならない。
+ */
+.command:not(:disabled)::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.65rem;
+  margin-right: 0.5rem;
+  vertical-align: 0.05em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+/* 狭い画面では、▶のぶん左右の余白を減らし、ボタンの文字を1行に収める */
+@media (max-width: 359px) {
+  .command {
+    padding-inline: 0.5rem;
+  }
+}
+/* 中で行を分けているボタン（「単発／券1枚」など）は、▶を左のはしに置く */
+.command:has(> .block) {
+  position: relative;
+}
+.command:not(:disabled):has(> .block)::before {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  margin: 0;
+  translate: 0 -50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .command:not(:disabled):is(:hover, :focus-visible)::before {
+    animation: command-blink 0.8s steps(2, jump-none) infinite;
+  }
+}
+@keyframes command-blink {
+  to {
+    opacity: 0.2;
+  }
+}
+
 /* 背景の動き。動きを減らす設定では止める */
 @media (prefers-reduced-motion: no-preference) {
   .scene-torch {

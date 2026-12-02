@@ -20,6 +20,14 @@ export const live = {
       "0 0 12px rgb(220 134 255 / 0.45), inset 0 0 16px rgb(77 227 255 / 0.08)",
     buttonShadow: "0 0 18px rgb(220 134 255 / 0.65)",
     ornament: "♪",
+    // 細い横じまの走査線。
+    panelTexture:
+      "repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 4px)",
+    // 光るL字の角。
+    corner: "M1 1h12v2.5H3.5V13H1Z",
+    cornerCount: 4,
+    // 角の丸いライトの札。
+    ribbon: "inset(0 round 0.5em)",
   },
   character: {
     name: "ハルカ",

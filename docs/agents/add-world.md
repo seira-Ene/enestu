@@ -4,6 +4,7 @@
 2. DBの `user_settings.world_id`・`gacha_items.world_id`・`material_exchanges.world_id` の制約と、`user_settings.title_id` の形の制限（`user_settings_title_id_check`）に、同じidを足すマイグレーションを作る。`gacha_items` には、`src/domain/gacha.ts` の `GACHA_SLOTS` の12枠を入れる。
 3. `src/themes/<id>.ts` を作り、`as const satisfies WorldTheme` でテーマを定義する。
    - 配色は6桁・小文字の16進カラーにし、文字と背景の明暗差を4.5:1以上にする。
+   - `decor` に、ウィンドウの地の模様（`panelTexture`。グラデーションだけで書き、色は `rgb(r g b / a)` か `transparent`、濃さ `a` は0.08以下）、四隅の飾り（`corner`。24×24の左上の角のSVGパス。`cornerCount` は1か4）、見出しのリボンの形（`ribbon`。CSSの `clip-path` の `polygon` か `inset`）を書く。
    - キャラクターとセリフはオリジナルにする。実在の作品や人物を使わない。
    - `dailyTotal` のセリフには `{minutes}`、クエストの `weak` と `neglected` には `{subject}`、`combo` には `{count}` を含める。
    - `namedWelcome`、`namedTalk`、`namedBurstTalk` のセリフには `{name}` を含める。

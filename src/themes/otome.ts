@@ -20,6 +20,14 @@ export const otome = {
       "inset 0 0 0 5px var(--theme-surface), inset 0 0 0 6px #f0c9d6, 0 6px 18px rgb(155 34 71 / 0.12)",
     buttonShadow: "0 4px 12px rgb(155 34 71 / 0.3)",
     ornament: "❀",
+    // レースの小さな水玉。
+    panelTexture: "radial-gradient(circle, rgb(155 34 71 / 0.06) 0 1.5px, transparent 2px) 0 0 / 12px 12px",
+    // 花と、のびるつる草。
+    corner:
+      "M7 3a2.5 2.5 0 1 1 0.01 0Z M4 7a2.5 2.5 0 1 1 0.01 0Z M10 7a2.5 2.5 0 1 1 0.01 0Z M7 11a2.5 2.5 0 1 1 0.01 0Z M12 2c4 1 7 1 11 0v1.6c-4 1-7 1-11 0Z M2 12c1 4 1 7 0 11h1.6c-1-4-1-7 0-11Z",
+    cornerCount: 4,
+    // 丸い帯。
+    ribbon: "inset(0 round 999px)",
   },
   character: {
     name: "透真",

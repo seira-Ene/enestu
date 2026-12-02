@@ -19,6 +19,15 @@ export const cafe = {
     panelShadow: "0 0 0 6px var(--theme-surface), 0 8px 16px rgb(111 68 36 / 0.22)",
     buttonShadow: "0 3px 0 #4a2b14",
     ornament: "☕︎",
+    // クラフト紙の繊維。
+    panelTexture:
+      "repeating-linear-gradient(115deg, rgb(111 68 36 / 0.04) 0 1px, transparent 1px 9px), repeating-linear-gradient(25deg, rgb(111 68 36 / 0.03) 0 1px, transparent 1px 13px)",
+    // コーヒー豆（真ん中の割れ目は抜く）。
+    corner:
+      "M8 2c4 0 7 3 7 7s-3 7-7 7-7-3-7-7 3-7 7-7Z M7 4.5c1.6 2.5 1.6 6.5 0 9 2.6-1 3.4-7 0-9Z",
+    cornerCount: 4,
+    // 黒板の札。
+    ribbon: "inset(0 round 0.35em)",
   },
   character: {
     name: "ひより",

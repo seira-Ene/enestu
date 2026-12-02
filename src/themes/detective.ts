@@ -20,6 +20,14 @@ export const detective = {
       "0 1px 0 #fff8e6 inset, 3px 4px 0 rgb(112 64 15 / 0.18), 0 8px 18px rgb(55 38 22 / 0.18)",
     buttonShadow: "2px 3px 0 rgb(55 38 22 / 0.45)",
     ornament: "§",
+    // 罫線の入った紙。
+    panelTexture:
+      "repeating-linear-gradient(to bottom, transparent 0 27px, rgb(112 64 15 / 0.08) 27px 28px)",
+    // 左上を留めるテープ。
+    corner: "M0 8 L8 0 L24 16 L16 24 Z",
+    cornerCount: 1,
+    // 荷札のようなラベル。
+    ribbon: "polygon(0.5em 0, 100% 0, 100% 100%, 0.5em 100%, 0 50%)",
   },
   character: {
     name: "ミチル",
