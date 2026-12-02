@@ -96,6 +96,11 @@ export async function addRecentPulls(
   await control(`recent-pulls?kind=${kind}&owner=${id}&count=${count}`);
 }
 
+/** その端末か利用者が送ったお問い合わせ（新しい順）。 */
+export async function readSupportMessages(owner: string): Promise<unknown> {
+  return control(`support-messages?owner=${owner}`);
+}
+
 /** 1日の上限が戻るのを試すため、その端末の素材の交換を1日前のことにする。 */
 export async function ageExchanges(device: string): Promise<void> {
   await control(`age-exchanges?device=${device}`);

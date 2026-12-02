@@ -9,6 +9,7 @@ import { ALERT, HEADING, PANEL, SECONDARY_BUTTON } from "./form-styles";
 import { HeroNamePanel } from "./HeroNamePanel";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
+import { SupportPanel } from "./SupportPanel";
 import { TitlePanel } from "./TitlePanel";
 
 export function AccountScreen() {
@@ -27,6 +28,9 @@ export function AccountScreen() {
       {login === "failed" && !isSignedIn && (
         <p role="alert" className={`panel ${ALERT}`}>
           ログインできませんでした。ログインを始めたときと同じブラウザで、もう一度試してください。
+          <a href="#support" className="mt-1 block text-sm text-accent underline">
+            うまくいかないときは、お問い合わせへ
+          </a>
         </p>
       )}
       {login === "cancelled" && !isSignedIn && (
@@ -62,7 +66,10 @@ export function AccountScreen() {
             </section>
           )}
         </div>
-        <PrivacyNote />
+        <div className="flex flex-col gap-5">
+          <PrivacyNote />
+          <SupportPanel />
+        </div>
       </div>
     </ScreenLayout>
   );
@@ -87,7 +94,7 @@ function PrivacyNote() {
         </div>
         <div>
           <dt className="font-bold">このアプリで付けたもの</dt>
-          <dd>学習の記録、カード、解答、用語、説明、選んだ世界線、主人公の名前、選んだ称号、写真とメモ、フレンドコードとフレンドのつながり。</dd>
+          <dd>学習の記録、カード、解答、用語、説明、選んだ世界線、主人公の名前、選んだ称号、写真とメモ、フレンドコードとフレンドのつながり、お問い合わせの内容と、書いたときは返信用のメールアドレス（開発者だけが読みます）。</dd>
         </div>
         <div>
           <dt className="font-bold">写真とメモの扱い</dt>

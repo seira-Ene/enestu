@@ -58,6 +58,8 @@ const TABLE_PRIVILEGES: Readonly<
   friend_links: {},
   friend_blocks: {},
   friend_code_attempts: {},
+  // お問い合わせは、送った人も足すだけ（列ごとの権限）。読むのは管理者だけ。
+  support_messages: {},
 };
 
 /** 列だけに許す追加。 */
@@ -69,6 +71,10 @@ const COLUMN_INSERTS: Readonly<
     authenticated: ["ciphertext", "last4", "provider", "updated_at", "user_id"],
   },
   ai_requests: { authenticated: ["kind", "user_id"] },
+  support_messages: {
+    authenticated: ["body", "kind", "page", "reply_email", "user_id"],
+    service_role: ["body", "device_id", "kind", "page", "reply_email"],
+  },
 };
 
 /** 列だけに許す更新。 */
@@ -104,6 +110,8 @@ const POLICY_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   friend_links: [],
   friend_blocks: [],
   friend_code_attempts: [],
+  // 本人は足すだけ。上限を数えるため、本人の行の番号・日時だけ読める（列ごとの権限）。
+  support_messages: ["INSERT", "SELECT"],
 };
 
 /** 本人が行を消せるテーブル。増やすときは理由を確かめる。 */
@@ -158,6 +166,8 @@ const FUNCTION_ROLES: Readonly<Record<string, readonly Role[]>> = {
   my_friend_unblock: ["authenticated"],
   my_friend_list: ["authenticated"],
   my_friend_blocks: ["authenticated"],
+  enforce_support_total_limit: [],
+  touch_support_message: [],
 };
 
 /** 所有者の権限で動く関数。RLSを迂回するため、増やすときは理由を確かめる。 */
@@ -167,6 +177,8 @@ const SECURITY_DEFINER: readonly string[] = [
   "daily_claim",
   "daily_quest_claim",
   "daily_status",
+  // お問い合わせの全体の上限は、RLSに関係なく全員の件数を数えるため。トリガーの中だけで使う。
+  "enforce_support_total_limit",
   // ガチャは、券と記録を本人に書き換えさせないため。持ち主は引数で選ばせない。
   "gacha_pull",
   "gacha_status",

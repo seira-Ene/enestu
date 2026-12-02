@@ -286,6 +286,20 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      /** お問い合わせ。送った人は足すだけで、上限を数える列のほかは読めない。 */
+      support_messages: {
+        Row: { id: number; device_id: string | null; user_id: string | null; created_at: string };
+        Insert: {
+          device_id?: string;
+          user_id?: string;
+          kind: string;
+          body: string;
+          reply_email: string | null;
+          page: string | null;
+        };
+        Update: never;
+        Relationships: [];
+      };
       /** ログインボーナスとミッションを受け取った記録。追記は受け取る関数だけ。 */
       daily_claims: {
         Row: {
