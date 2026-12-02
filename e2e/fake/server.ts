@@ -259,6 +259,21 @@ class Backend {
         );
         return {};
       }
+      case "/control/support-messages": {
+        // お問い合わせが、どの持ち主の分として残ったかを確かめるため。本文の新しい順。
+        const owner = url.searchParams.get("owner") ?? "";
+        const rows = await this.exclusive(() =>
+          this.db.asOwner(
+            `select kind, body, reply_email, page, status,
+                    device_id is not null as by_device, user_id is not null as by_user
+             from support_messages
+             where device_id::text = $1 or user_id::text = $1
+             order by id desc`,
+            [owner],
+          ),
+        );
+        return { rows };
+      }
       case "/control/age-exchanges": {
         // 1日の上限が戻るのを試すため、その端末の交換を1日前のことにする。
         const device = url.searchParams.get("device") ?? "";

@@ -1,4 +1,5 @@
 import { EXCHANGE_DAILY_LIMIT } from "@/domain/exchange";
+import { SUPPORT_DAILY_LIMIT } from "@/domain/support";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -235,6 +236,8 @@ describe("設定", () => {
       ),
       // 素材の交換は関数だけが書くので、上限を超えたときの動きは exchange.test.ts で確かめる。
       material_exchanges: [EXCHANGE_DAILY_LIMIT, "1 day"],
+      // お問い合わせの上限は、support.test.ts で確かめる。
+      support_messages: [SUPPORT_DAILY_LIMIT, "1 day"],
     };
     expect(actual).toEqual(expected);
   });
