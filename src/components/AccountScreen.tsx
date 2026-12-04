@@ -11,6 +11,7 @@ import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
 import { SupportPanel } from "./SupportPanel";
 import { TitlePanel } from "./TitlePanel";
+import { VisibilityPanel } from "./VisibilityPanel";
 
 export function AccountScreen() {
   const { data } = useAccount();
@@ -54,6 +55,7 @@ export function AccountScreen() {
               フレンドの画面へ
             </Link>
           </section>
+          {isSignedIn && <VisibilityPanel />}
           {isSignedIn && <AiKeyPanel />}
           {data?.kind === "guest" && (
             <section aria-labelledby="ai-key-title" className={PANEL}>

@@ -3,12 +3,22 @@ import {
   FRIEND_CODE_LENGTH,
   FRIEND_STATES,
   isRequestResult,
+  VISIBILITY_ITEMS,
   type FriendBlock,
   type FriendLink,
+  type FriendProfile,
+  type FriendVisibility,
   type LinkAction,
   type RequestResult,
 } from "@/domain/friends";
-import { deleteResource, getList, postForField, type ApiResult } from "./api-client";
+import {
+  deleteResource,
+  getField,
+  getList,
+  postForField,
+  postJson,
+  type ApiResult,
+} from "./api-client";
 
 export function fetchFriends(): Promise<ApiResult<FriendLink[]>> {
   return getList("/api/friends", "links", isFriendLink);
@@ -38,6 +48,44 @@ export function fetchBlocks(): Promise<ApiResult<FriendBlock[]>> {
 
 export function unblock(id: number): Promise<ApiResult<null>> {
   return deleteResource(`/api/friends/blocks/${id}`);
+}
+
+/** 自分と、承認済みのフレンドのカード。 */
+export function fetchFriendProfiles(): Promise<ApiResult<FriendProfile[]>> {
+  return getList("/api/friends/profiles", "profiles", isFriendProfile);
+}
+
+export function fetchVisibility(): Promise<ApiResult<FriendVisibility>> {
+  return getField("/api/friends/visibility", "visibility", isVisibility);
+}
+
+export function saveVisibility(visibility: FriendVisibility): Promise<ApiResult<null>> {
+  return postJson("/api/friends/visibility", visibility);
+}
+
+function isFriendProfile(value: unknown): value is FriendProfile {
+  if (typeof value !== "object" || value === null) return false;
+  const fields: Partial<Record<keyof FriendProfile, unknown>> = value;
+  const text = (field: unknown) => field === null || typeof field === "string";
+  const count = (field: unknown) =>
+    field === null || (typeof field === "number" && Number.isInteger(field) && field >= 0);
+  return (
+    (fields.linkId === null || isRowId(fields.linkId)) &&
+    typeof fields.isMe === "boolean" &&
+    text(fields.name) &&
+    text(fields.world) &&
+    text(fields.titleId) &&
+    count(fields.level) &&
+    count(fields.todaySeconds) &&
+    count(fields.streak) &&
+    count(fields.weekSeconds)
+  );
+}
+
+function isVisibility(value: unknown): value is FriendVisibility {
+  if (typeof value !== "object" || value === null) return false;
+  const fields: Partial<Record<string, unknown>> = value;
+  return VISIBILITY_ITEMS.every(({ key }) => typeof fields[key] === "boolean");
 }
 
 function isFriendCode(value: unknown): value is string {

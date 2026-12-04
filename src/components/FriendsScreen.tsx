@@ -10,6 +10,7 @@ import {
   normalizeFriendCode,
   requestMessage,
   type FriendLink,
+  type FriendProfile,
   type LinkAction,
 } from "@/domain/friends";
 import { useActiveSession } from "@/lib/active-session";
@@ -17,6 +18,7 @@ import {
   actOnFriend,
   fetchBlocks,
   fetchFriendCode,
+  fetchFriendProfiles,
   fetchFriends,
   sendFriendRequest,
   unblock,
@@ -32,6 +34,7 @@ import {
   SECONDARY_BUTTON,
   TEXT_INPUT,
 } from "./form-styles";
+import { ProfileDetails, WeekPanel } from "./FriendCards";
 import { LoadingBlock } from "./LoadingBlock";
 import { LoginForm } from "./LoginForm";
 import { ScreenHeader } from "./ScreenHeader";
@@ -71,16 +74,22 @@ function GuestNotice() {
 
 function FriendsBody() {
   const friends = useRemote(fetchFriends);
+  const profiles = useRemote(fetchFriendProfiles);
   const hasName = (useSettings().data?.heroName ?? null) !== null;
+  // つながりが変わったら、カードと今週のがんばりも読み直す。
+  const reloadAll = useCallback(async () => {
+    await Promise.all([friends.reload(), profiles.reload()]);
+  }, [friends, profiles]);
   return (
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
       <div className="flex flex-col gap-5">
         {hasName ? <MyCodePanel /> : <NameNeeded />}
-        {hasName && <RequestPanel onChanged={friends.reload} />}
+        {hasName && <RequestPanel onChanged={reloadAll} />}
+        <WeekPanel remote={profiles} />
       </div>
       <div className="flex flex-col gap-5">
-        <FriendListPanel remote={friends} />
-        <BlockPanel onUnblocked={friends.reload} />
+        <FriendListPanel remote={friends} profiles={profiles.data} onChanged={reloadAll} />
+        <BlockPanel onUnblocked={reloadAll} />
       </div>
     </div>
   );
@@ -294,7 +303,16 @@ function confirmText(action: LinkAction, link: FriendLink): string | null {
   return null;
 }
 
-function FriendListPanel({ remote }: { remote: Remote<FriendLink[]> }) {
+function FriendListPanel({
+  remote,
+  profiles,
+  onChanged,
+}: {
+  remote: Remote<FriendLink[]>;
+  /** フレンドのカードの中身。読めるまでは null。 */
+  profiles: readonly FriendProfile[] | null;
+  onChanged: () => Promise<void>;
+}) {
   const { data, error, reload } = remote;
   const [busy, setBusy] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -314,7 +332,7 @@ function FriendListPanel({ remote }: { remote: Remote<FriendLink[]> }) {
     } else {
       setFailure(result.error);
     }
-    await reload();
+    await onChanged();
     setBusy(null);
   }
 
@@ -373,7 +391,12 @@ function FriendListPanel({ remote }: { remote: Remote<FriendLink[]> }) {
               </li>
             )}
             {friends.map((link) => (
-              <LinkRow key={link.id} link={link} note={`${formatDate(link.since)}からフレンド`}>
+              <LinkRow
+                key={link.id}
+                link={link}
+                note={`${formatDate(link.since)}からフレンド`}
+                profile={profiles?.find((profile) => profile.linkId === link.id) ?? null}
+              >
                 <ActionButton
                   label="やめる"
                   link={link}
@@ -433,10 +456,13 @@ function LinkGroup({ label, children }: { label: string; children: ReactNode }) 
 function LinkRow({
   link,
   note,
+  profile = null,
   children,
 }: {
   link: FriendLink;
   note: string;
+  /** フレンドなら、カードの中身。 */
+  profile?: FriendProfile | null;
   children: ReactNode;
 }) {
   return (
@@ -445,6 +471,7 @@ function LinkRow({
         <p className="font-display text-lg break-words">{friendName(link.name)}</p>
         <p className="text-xs opacity-80">{note}</p>
       </div>
+      {profile !== null && <ProfileDetails profile={profile} />}
       <div className="flex flex-wrap justify-end gap-2">{children}</div>
     </li>
   );
