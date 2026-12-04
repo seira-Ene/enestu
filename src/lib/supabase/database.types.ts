@@ -402,6 +402,14 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: { block_id: number; name: string | null; created_at: string }[];
       };
+      read_app_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: { maintenance: boolean; notice: string | null; updated_at: string }[];
+      };
+      admin_set_status: {
+        Args: { p_maintenance: boolean; p_notice: string };
+        Returns: boolean;
+      };
       is_admin: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;

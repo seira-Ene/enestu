@@ -8,6 +8,7 @@ import { SideNav } from "@/components/SideNav";
 import { SoundProvider } from "@/components/SoundProvider";
 import { WorldProvider } from "@/components/WorldProvider";
 import { WORLD_BOOT_SCRIPT } from "@/lib/world-boot";
+import { AppStatusGate } from "@/components/AppStatusGate";
 import { DEFAULT_WORLD_ID, worldsToCss } from "@/themes";
 import "./globals.css";
 
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <SoundProvider>
                 <CelebrationProvider>
                   <SideNav />
-                  {children}
+                  <AppStatusGate>{children}</AppStatusGate>
                   <BottomNav />
                 </CelebrationProvider>
               </SoundProvider>

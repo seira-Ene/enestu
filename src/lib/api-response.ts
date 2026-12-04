@@ -120,6 +120,11 @@ export function notFound(message: string): Response {
   return problem(404, "not_found", message);
 }
 
+/** メンテナンス中のため、保存を断る。 */
+export function underMaintenance(message: string): Response {
+  return problem(503, "maintenance", message);
+}
+
 /** DBのトリガーが、件数の上限で止めたか。 */
 export function isRowLimit(error: { message?: string } | null): boolean {
   return error?.message === ROW_LIMIT_MESSAGE;

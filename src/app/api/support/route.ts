@@ -13,7 +13,8 @@ import { notifySupport } from "@/lib/support-notify";
 
 /** お問い合わせを受け付ける。未ログインの端末からも、ログインした人からも送れる。 */
 export async function POST(request: Request): Promise<Response> {
-  const owner = await resolveOwner(request);
+  // メンテナンス中も、困ったことを知らせられるようにする。
+  const owner = await resolveOwner(request, { allowDuringMaintenance: true });
   if (!owner.ok) return owner.response;
 
   const input = parseSupportInput(await readJson(request));
