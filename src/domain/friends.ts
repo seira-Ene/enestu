@@ -128,3 +128,62 @@ export function parseRowId(value: string): number | null {
   const id = Number(value);
   return Number.isSafeInteger(id) ? id : null;
 }
+
+/** フレンドに見せる項目。DBの user_settings の friend_show_* と合わせる。最初はすべて見せる。 */
+export const VISIBILITY_ITEMS = [
+  { key: "world", label: "世界線" },
+  { key: "level", label: "レベルと称号" },
+  { key: "today", label: "今日の学習時間" },
+  { key: "streak", label: "連続日数" },
+  { key: "week", label: "今週の学習時間" },
+] as const;
+export type VisibilityKey = (typeof VISIBILITY_ITEMS)[number]["key"];
+export type FriendVisibility = Readonly<Record<VisibilityKey, boolean>>;
+
+export const ALL_VISIBLE: FriendVisibility = {
+  world: true,
+  level: true,
+  today: true,
+  streak: true,
+  week: true,
+};
+
+export function parseVisibility(body: unknown): ParseResult<FriendVisibility> {
+  if (typeof body !== "object" || body === null) {
+    return fail("送信内容の形式が正しくありません。");
+  }
+  const fields: Partial<Record<VisibilityKey, unknown>> = body;
+  const entries = VISIBILITY_ITEMS.map(({ key }) => [key, fields[key]] as const);
+  if (entries.some(([, value]) => typeof value !== "boolean")) {
+    return fail("見せる項目の形式が正しくありません。");
+  }
+  return { ok: true, value: Object.fromEntries(entries) as FriendVisibility };
+}
+
+/**
+ * フレンドのカード（自分の分も含む）。隠された項目は null。
+ * レベルはサーバーが合計から計算し、合計そのものは返さない。
+ */
+export type FriendProfile = {
+  /** 自分なら null。 */
+  readonly linkId: number | null;
+  readonly isMe: boolean;
+  readonly name: string | null;
+  readonly world: string | null;
+  readonly titleId: string | null;
+  readonly level: number | null;
+  readonly todaySeconds: number | null;
+  readonly streak: number | null;
+  readonly weekSeconds: number | null;
+};
+
+/**
+ * 今週の棒の長さ（0〜100%）。並んだ中でいちばん多い人を100%にする。隠していれば null。
+ * 並び順は変えない（多い順にしない。比べ合いにしないため）。
+ */
+export function weekBars(profiles: readonly FriendProfile[]): (number | null)[] {
+  const most = Math.max(0, ...profiles.map(({ weekSeconds }) => weekSeconds ?? 0));
+  return profiles.map(({ weekSeconds }) =>
+    weekSeconds === null ? null : most === 0 ? 0 : (weekSeconds / most) * 100,
+  );
+}

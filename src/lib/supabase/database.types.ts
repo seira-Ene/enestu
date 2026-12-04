@@ -115,6 +115,11 @@ export type Database = {
           world_id: string | null;
           hero_name: string | null;
           title_id: string | null;
+          friend_show_world: boolean;
+          friend_show_level: boolean;
+          friend_show_today: boolean;
+          friend_show_streak: boolean;
+          friend_show_week: boolean;
           updated_at: string;
         };
         Insert: {
@@ -124,6 +129,11 @@ export type Database = {
           world_id?: string | null;
           hero_name?: string | null;
           title_id?: string | null;
+          friend_show_world?: boolean;
+          friend_show_level?: boolean;
+          friend_show_today?: boolean;
+          friend_show_streak?: boolean;
+          friend_show_week?: boolean;
           updated_at?: string;
         };
         Update: {
@@ -133,6 +143,11 @@ export type Database = {
           world_id?: string | null;
           hero_name?: string | null;
           title_id?: string | null;
+          friend_show_world?: boolean;
+          friend_show_level?: boolean;
+          friend_show_today?: boolean;
+          friend_show_streak?: boolean;
+          friend_show_week?: boolean;
           updated_at?: string;
         };
         Relationships: [];
@@ -397,6 +412,22 @@ export type Database = {
       my_friend_list: {
         Args: Record<PropertyKey, never>;
         Returns: { link_id: number; state: string; name: string | null; since: string }[];
+      };
+      my_friend_profiles: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          link_id: number | null;
+          is_me: boolean;
+          name: string | null;
+          world_id: string | null;
+          title_id: string | null;
+          study_seconds: number | null;
+          correct_count: number | null;
+          material_xp: number | null;
+          today_seconds: number | null;
+          streak: number | null;
+          week_seconds: number | null;
+        }[];
       };
       my_friend_blocks: {
         Args: Record<PropertyKey, never>;
