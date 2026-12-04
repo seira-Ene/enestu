@@ -34,7 +34,7 @@ type Props = {
 export function DailyQuest({ theme, remote, daily, world }: Props) {
   const { data, error, reload } = remote;
   return (
-    <section aria-label={theme.title} className={PANEL}>
+    <section id="quest" aria-label={theme.title} className={`${PANEL} scroll-mt-4`}>
       <h2 className={HEADING}>{theme.title}</h2>
       {error !== null && (
         <div role="alert" className="flex flex-col items-start gap-2">
