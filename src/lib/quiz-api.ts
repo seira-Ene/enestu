@@ -6,6 +6,7 @@ import {
   postJson,
   type ApiResult,
 } from "./api-client";
+import { announcingProgress } from "./progress-events";
 
 const CARDS_ENDPOINT = "/api/cards";
 const ANSWER_LOGS_ENDPOINT = "/api/answer-logs";
@@ -40,7 +41,7 @@ export function fetchAnswerLogs(): Promise<ApiResult<AnswerLog[]>> {
 }
 
 export function saveAnswerLog(log: AnswerLog): Promise<ApiResult<null>> {
-  return postJson(ANSWER_LOGS_ENDPOINT, log);
+  return announcingProgress(postJson(ANSWER_LOGS_ENDPOINT, log));
 }
 
 function isQuizCard(value: unknown): value is QuizCard {

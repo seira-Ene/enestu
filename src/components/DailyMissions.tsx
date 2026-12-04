@@ -47,7 +47,7 @@ export function DailyMissions({ remote, world }: Props) {
   }
 
   return (
-    <section aria-label="今日のミッション" className={PANEL}>
+    <section id="missions" aria-label="今日のミッション" className={`${PANEL} scroll-mt-4`}>
       <h2 className={HEADING}>今日のミッション</h2>
       {error !== null && (
         <div role="alert" className="flex flex-col items-start gap-2">

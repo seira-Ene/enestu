@@ -12,6 +12,7 @@ import {
   postJson,
   type ApiResult,
 } from "./api-client";
+import { announcingProgress } from "./progress-events";
 
 const TERMS_ENDPOINT = "/api/terms";
 const EXPLANATIONS_ENDPOINT = "/api/explanations";
@@ -43,7 +44,9 @@ export function fetchExplanations(): Promise<ApiResult<ExplanationLog[]>> {
 export function submitExplanation(
   input: ExplanationInput,
 ): Promise<ApiResult<ExplanationLog>> {
-  return postForField(EXPLANATIONS_ENDPOINT, input, "log", isExplanationLog);
+  return announcingProgress(
+    postForField(EXPLANATIONS_ENDPOINT, input, "log", isExplanationLog),
+  );
 }
 
 export function fetchExplanationStats(): Promise<ApiResult<SubjectAverage[]>> {

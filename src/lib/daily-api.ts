@@ -7,6 +7,7 @@ import {
 } from "@/domain/daily";
 import type { WorldId } from "@/themes/types";
 import { getField, postForField, type ApiResult } from "./api-client";
+import { announcingProgress } from "./progress-events";
 
 export function fetchDailyStatus(): Promise<ApiResult<DailyStatus>> {
   return getField("/api/daily", "daily", isDailyStatus);
@@ -16,7 +17,8 @@ export function claimDaily(
   kind: Exclude<DailyKind, "quest">,
   world: WorldId,
 ): Promise<ApiResult<DailyClaim>> {
-  return postForField("/api/daily", { kind, world }, "claim", isDailyClaim);
+  // ミッションを受け取ると、全部達成ボーナスが届くことがある。
+  return announcingProgress(postForField("/api/daily", { kind, world }, "claim", isDailyClaim));
 }
 
 /** 達成した今日のクエストの報酬を受け取る。達成したかはDBが確かめる。 */

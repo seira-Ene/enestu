@@ -9,6 +9,7 @@ import { SoundProvider } from "@/components/SoundProvider";
 import { WorldProvider } from "@/components/WorldProvider";
 import { WORLD_BOOT_SCRIPT } from "@/lib/world-boot";
 import { AppStatusGate } from "@/components/AppStatusGate";
+import { QuestBanner } from "@/components/QuestBanner";
 import { DEFAULT_WORLD_ID, worldsToCss } from "@/themes";
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <WorldProvider>
               <SoundProvider>
                 <CelebrationProvider>
+                  <QuestBanner />
                   <SideNav />
                   <AppStatusGate>{children}</AppStatusGate>
                   <BottomNav />

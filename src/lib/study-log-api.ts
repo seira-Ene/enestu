@@ -1,6 +1,7 @@
 import type { StudyLogInput } from "@/domain/study-log-input";
 import type { StudyLog } from "@/domain/study-time";
 import { getList, postJson, type ApiResult } from "./api-client";
+import { announcingProgress } from "./progress-events";
 
 const ENDPOINT = "/api/study-logs";
 
@@ -9,7 +10,7 @@ export function fetchTodayLogs(): Promise<ApiResult<StudyLog[]>> {
 }
 
 export function saveStudyLog(input: StudyLogInput): Promise<ApiResult<null>> {
-  return postJson(ENDPOINT, input);
+  return announcingProgress(postJson(ENDPOINT, input));
 }
 
 function isStudyLog(value: unknown): value is StudyLog {
