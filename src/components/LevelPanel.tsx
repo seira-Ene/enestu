@@ -20,7 +20,7 @@ type Props = {
   remote: Remote<ProgressTotals>;
 };
 
-/** レベル・称号・解放されたセリフ。 */
+/** レベル・称号・解放されたセリフ。RPGのステータス窓の形にする。 */
 export function LevelPanel({ theme, remote }: Props) {
   const { data, error, reload } = remote;
   const { label } = theme.progress;
@@ -28,7 +28,6 @@ export function LevelPanel({ theme, remote }: Props) {
   return (
     <section aria-label={label} className={PANEL}>
       <h2 className={HEADING}>{label}</h2>
-      <HeroName />
       {error !== null && (
         <div role="alert" className="flex flex-col items-start gap-2">
           <p>{error}</p>
@@ -53,13 +52,13 @@ export function LevelPanel({ theme, remote }: Props) {
 /** 主人公の名前。まだ決めていなければ、決める画面へ進める。 */
 function HeroName() {
   const { data } = useSettings();
-  if (data === null) return null;
+  if (data === null) return <span className="opacity-60">…</span>;
   return data.heroName === null ? (
     <Link href="/account#hero" className="text-sm text-accent underline">
       主人公の名前を決める
     </Link>
   ) : (
-    <p className="font-display text-lg break-words">{data.heroName}</p>
+    <span className="font-display text-lg break-words">{data.heroName}</span>
   );
 }
 
@@ -78,32 +77,44 @@ function LevelBody({
 
   return (
     <>
-      <p className="flex items-baseline justify-between gap-2">
-        <span className="font-display min-w-0 text-xl break-words">
-          {displayTitle(theme, titleId, level)}
-        </span>
-        <span className="font-display shrink-0 text-xl text-primary tabular-nums">
-          Lv.{level}
-        </span>
-      </p>
-      <Link href="/account#title" className="-mt-2 self-start text-xs text-accent underline">
-        称号を変える
-      </Link>
+      {/* ステータス窓：左に項目、右に値。 */}
+      <dl className="status-table">
+        <dt>なまえ</dt>
+        <dd>
+          <HeroName />
+        </dd>
+        <dt>称号</dt>
+        <dd className="flex flex-col items-start gap-0.5">
+          <span className="font-display text-xl break-words">
+            {displayTitle(theme, titleId, level)}
+          </span>
+          <Link href="/account#title" className="text-xs text-accent underline">
+            称号を変える
+          </Link>
+        </dd>
+        <dt>レベル</dt>
+        <dd className="font-display text-xl text-primary tabular-nums">Lv.{level}</dd>
+      </dl>
       <div className="flex flex-col gap-1">
-        <div
-          role="meter"
-          aria-label="次のレベルまで"
-          aria-valuemin={0}
-          aria-valuemax={needed === 0 ? 1 : needed}
-          aria-valuenow={needed === 0 ? 1 : current}
-          className="h-3 overflow-hidden rounded-full border border-accent bg-background"
-        >
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="font-display text-sm text-primary">
+            EXP
+          </span>
           <div
-            className="meter-fill h-full bg-accent motion-safe:transition-[width] motion-safe:duration-700"
-            style={{
-              width: `${needed === 0 ? 100 : (current / needed) * 100}%`,
-            }}
-          />
+            role="meter"
+            aria-label="次のレベルまで"
+            aria-valuemin={0}
+            aria-valuemax={needed === 0 ? 1 : needed}
+            aria-valuenow={needed === 0 ? 1 : current}
+            className="gauge h-4 flex-1"
+          >
+            <div
+              className="meter-fill h-full bg-accent motion-safe:transition-[width] motion-safe:duration-700"
+              style={{
+                width: `${needed === 0 ? 100 : (current / needed) * 100}%`,
+              }}
+            />
+          </div>
         </div>
         <p className="flex flex-wrap justify-between gap-x-2 text-xs">
           {/* 狭い画面でも、言葉の途中では折り返さない。 */}
@@ -117,7 +128,7 @@ function LevelBody({
             {needed === 0 ? (
               "最大レベル"
             ) : (
-              <CountUp value={needed - current} format={(rest) => `次まで ${rest}`} />
+              <CountUp value={needed - current} format={(rest) => `NEXT ${rest}`} />
             )}
           </span>
         </p>

@@ -59,9 +59,9 @@ async function useDevice(page: Page): Promise<string> {
   return device;
 }
 
-/** 経験値の「次まで」。数えている途中は、読み上げ用の文字が新しい値になる。 */
+/** 経験値の「NEXT」（次のレベルまで）。数えている途中は、読み上げ用の文字が新しい値になる。 */
 const levelRest = (page: Page, rest: number) =>
-  screen(page).getByText(`次まで ${rest}`, { exact: true });
+  screen(page).getByText(`NEXT ${rest}`, { exact: true });
 
 test("画面を開くと、パネルが上から順にふわっと出る", async ({ page }) => {
   await openFirstTime(page);
@@ -139,10 +139,10 @@ test("バーは0から伸び、経験値が増えると数字を数え上げる"
   await expect(levelRest(page, 40)).toBeVisible();
   await expect(screen(page).locator("[data-counting]")).toHaveCount(0);
   const { seen, spoken } = await counting(page);
-  const middle = seen.map((text) => Number(text.replace("次まで ", "")));
+  const middle = seen.map((text) => Number(text.replace("NEXT ", "")));
   expect(middle.some((value) => value > 40 && value < 50)).toBe(true);
   // 数えている途中も、読み上げには新しい値を伝える。
-  expect(new Set(spoken)).toEqual(new Set(["次まで 40"]));
+  expect(new Set(spoken)).toEqual(new Set(["NEXT 40"]));
 });
 
 test("ガチャを引くと、券の枚数を数え下げる", async ({ page }) => {

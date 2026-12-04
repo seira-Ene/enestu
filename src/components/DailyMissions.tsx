@@ -147,7 +147,7 @@ function MissionRow({
           aria-valuemin={0}
           aria-valuemax={goal}
           aria-valuenow={current}
-          className="h-2 flex-1 overflow-hidden rounded-full border border-accent bg-surface"
+          className="gauge h-3 flex-1"
         >
           <div
             className="meter-fill h-full bg-accent motion-safe:transition-[width]"
