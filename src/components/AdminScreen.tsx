@@ -15,6 +15,7 @@ import { fetchAdminSupport, updateAdminSupport, type AdminSupportPage } from "@/
 import type { ApiResult } from "@/lib/api-client";
 import { ALERT, HEADING, ITEM, PANEL, TEXT_INPUT } from "./form-styles";
 import { LoadingBlock } from "./LoadingBlock";
+import { MaintenancePanel } from "./MaintenancePanel";
 import { ScreenHeader } from "./ScreenHeader";
 import { ScreenLayout } from "./ScreenLayout";
 
@@ -82,7 +83,9 @@ export function AdminScreen() {
   const last = loaded?.messages.at(-1);
   return (
     <ScreenLayout>
-      <ScreenHeader title="管理" subtitle="お問い合わせ" />
+      <ScreenHeader title="管理" subtitle="お問い合わせとメンテナンス" />
+      {/* 管理者だと分かってから（お問い合わせを読めてから）出す。 */}
+      {loaded !== null && <MaintenancePanel />}
       <section aria-labelledby="admin-support-title" className={PANEL}>
         <h2 id="admin-support-title" className={HEADING}>
           お問い合わせ

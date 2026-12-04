@@ -62,6 +62,8 @@ const TABLE_PRIVILEGES: Readonly<
   support_messages: {},
   // 管理者の表は、だれにも直接は読ませない。is_admin と admin_* 関数を通す。
   app_admins: {},
+  // メンテナンスとお知らせ。read_app_status と admin_set_status を通す。
+  app_status: {},
 };
 
 /** 列だけに許す追加。 */
@@ -115,6 +117,7 @@ const POLICY_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   // 本人は足すだけ。上限を数えるため、本人の行の番号・日時だけ読める（列ごとの権限）。
   support_messages: ["INSERT", "SELECT"],
   app_admins: [],
+  app_status: [],
 };
 
 /** 本人が行を消せるテーブル。増やすときは理由を確かめる。 */
@@ -175,10 +178,14 @@ const FUNCTION_ROLES: Readonly<Record<string, readonly Role[]>> = {
   admin_support_list: ["authenticated"],
   admin_support_counts: ["authenticated"],
   admin_support_update: ["authenticated"],
+  read_app_status: ["anon", "authenticated", "service_role"],
+  admin_set_status: ["authenticated"],
 };
 
 /** 所有者の権限で動く関数。RLSを迂回するため、増やすときは理由を確かめる。 */
 const SECURITY_DEFINER: readonly string[] = [
+  // メンテナンスとお知らせを、管理者だけが切り替えるため。
+  "admin_set_status",
   // 管理者だけが、お問い合わせを読み書きするため。関数の中で管理者かを確かめる。
   "admin_support_counts",
   "admin_support_list",
@@ -213,6 +220,8 @@ const SECURITY_DEFINER: readonly string[] = [
   "my_gacha_status",
   "my_material_exchange",
   "notify_notes_changed",
+  // 表を直接見せずに、メンテナンスとお知らせを全員（未ログインも）に見せるため。
+  "read_app_status",
 ];
 
 const ROLES: readonly Role[] = ["anon", "authenticated", "service_role"];
